@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Database & Local Storage
+*.db
+*.sqlite
+*.sqlite3
+backend/deepguard.db
+backend/temp_uploads/
+temp_uploads/
+
+# Machine Learning Datasets & Large Weights
+datasets/raw/
+datasets/processed/
+datasets/FaceForensics/
+datasets/DFDC/
+datasets/ASVspoof/
+*.mp4
+*.avi
+*.mov
+*.wav
+*.mp3
+*.flac
+!datasets/samples/**
+
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+
+# Environment & IDE
+.env
+.env.local
+.vscode/
+.idea/
+*.log
+

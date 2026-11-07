@@ -1,0 +1,36 @@
+{
+  "visual": {
+    "image_size": 224,
+    "architectures": ["efficientnet_b0", "resnet50"],
+    "default_architecture": "efficientnet_b0",
+    "uncertainty_threshold_low": 38.0,
+    "uncertainty_threshold_high": 62.0,
+    "learning_rate": 0.001,
+    "batch_size": 16,
+    "epochs": 12,
+    "forensic_feature_dim": 8
+  },
+  "video": {
+    "max_frames": 24,
+    "sample_fps": 2.0,
+    "temporal_smoothing_window": 3,
+    "suspicious_frame_threshold": 58.0
+  },
+  "audio": {
+    "sample_rate": 16000,
+    "duration_sec": 4.0,
+    "n_mels": 64,
+    "n_mfcc": 20,
+    "n_fft": 1024,
+    "hop_length": 256,
+    "architectures": ["speccnn_2d", "audioresnet_1d"],
+    "default_architecture": "speccnn_2d",
+    "uncertainty_threshold_low": 38.0,
+    "uncertainty_threshold_high": 62.0,
+    "learning_rate": 0.001,
+    "batch_size": 16,
+    "epochs": 15,
+    "acoustic_feature_dim": 10
+  }
+}
+
