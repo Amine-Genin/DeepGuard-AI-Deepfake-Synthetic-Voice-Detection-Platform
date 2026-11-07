@@ -1,10 +1,16 @@
 """
-Evaluation script for Visual Deepfake Detection models on held-out test set.
-Computes Accuracy, Precision, Recall, F1-Score, ROC-AUC, and Confusion Matrix.
+Evaluation Script for Image Deepfake Detection on Held-Out Test Set.
+Prepared for execution by Aymane Bensaadoun after training.
+
+Usage:
+  python ml/image/evaluate.py --checkpoint models/image/best_model.pth
 """
 
+import argparse
+import json
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, Literal
+from typing import Any, Dict
 import numpy as np
 from sklearn.metrics import (
     accuracy_score,
@@ -19,40 +25,29 @@ import torch
 from torch.utils.data import DataLoader
 
 from ml.image.dataset import DeepfakeImageDataset
-from ml.image.models import build_visual_model
+from ml.image.model import validate_and_load_visual_checkpoint
 
 
-def evaluate_visual_model(
-    data_dir: Path,
+def evaluate_visual_checkpoint(
     checkpoint_path: Path,
-    architecture: Literal["efficientnet_b0", "resnet50"] = "efficientnet_b0",
+    data_dir: Path = Path("datasets/processed/image"),
+    output_path: Path = Path("models/image/evaluation_metrics.json"),
     batch_size: int = 16,
-    device_str: str = "auto",
-) -> Dict[str, object]:
-    """Evaluate a trained visual deepfake detection checkpoint on the test split."""
-    if device_str == "auto":
-        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    else:
-        device = torch.device(device_str)
+) -> Dict[str, Any]:
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    model, ckpt = validate_and_load_visual_checkpoint(checkpoint_path, device=device)
+    arch = str(ckpt.get("architecture", "efficientnet_b0"))
 
     test_dataset = DeepfakeImageDataset(data_dir / "test", train=False)
     if len(test_dataset) == 0:
-        raise RuntimeError(f"Test split at {data_dir / 'test'} is empty.")
+        raise RuntimeError(f"Test dataset split at '{data_dir / 'test'}' is empty.")
 
     test_loader = DataLoader(test_dataset, batch_size=batch_size, shuffle=False)
-    model = build_visual_model(architecture=architecture, pretrained=False).to(device)
-
-    ckpt = torch.load(checkpoint_path, map_location=device, weights_only=False)
-    model.load_state_dict(ckpt["model_state_dict"])
-    model.eval()
-
-    all_probs = []
-    all_labels = []
+    all_probs, all_labels = [], []
 
     with torch.no_grad():
         for img_t, forensic_t, label_t in test_loader:
-            img_t = img_t.to(device)
-            forensic_t = forensic_t.to(device)
+            img_t, forensic_t = img_t.to(device), forensic_t.to(device)
             logits = model(img_t, forensic_t)
             probs = torch.sigmoid(logits).cpu().numpy()
             all_probs.extend(probs.tolist())
@@ -69,10 +64,7 @@ def evaluate_visual_model(
     try:
         auc = float(roc_auc_score(y_true, y_prob))
         fpr, tpr, _ = roc_curve(y_true, y_prob)
-        roc_points = [
-            {"fpr": round(float(f), 4), "tpr": round(float(t), 4)}
-            for f, t in zip(fpr, tpr)
-        ]
+        roc_points = [{"fpr": round(float(f), 4), "tpr": round(float(t), 4)} for f, t in zip(fpr, tpr)]
     except ValueError:
         auc = 0.5
         roc_points = [{"fpr": 0.0, "tpr": 0.0}, {"fpr": 1.0, "tpr": 1.0}]
@@ -80,22 +72,32 @@ def evaluate_visual_model(
     cm = confusion_matrix(y_true, y_pred, labels=[0, 1])
     tn, fp, fn, tp = [int(v) for v in cm.ravel()]
 
-    return {
-        "model_id": f"{architecture}_v1",
-        "architecture": architecture,
+    metrics = {
+        "model_id": f"{arch}_image_v1",
+        "architecture": arch,
         "modality": "image",
+        "checkpoint_path": str(checkpoint_path),
+        "evaluated_at": datetime.now(timezone.utc).isoformat(),
         "test_samples": int(len(y_true)),
         "accuracy": round(acc, 4),
         "precision": round(prec, 4),
         "recall": round(rec, 4),
         "f1_score": round(f1, 4),
         "roc_auc": round(auc, 4),
-        "confusion_matrix": {
-            "tn": tn,
-            "fp": fp,
-            "fn": fn,
-            "tp": tp,
-        },
+        "confusion_matrix": {"tn": tn, "fp": fp, "fn": fn, "tp": tp},
         "roc_curve": roc_points,
     }
 
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
+    return metrics
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Evaluate DeepGuard AI Image Deepfake Checkpoint")
+    parser.add_argument("--checkpoint", type=Path, default=Path("models/image/best_model.pth"))
+    parser.add_argument("--data-dir", type=Path, default=Path("datasets/processed/image"))
+    parser.add_argument("--output", type=Path, default=Path("models/image/evaluation_metrics.json"))
+    args = parser.parse_args()
+    report = evaluate_visual_checkpoint(args.checkpoint, args.data_dir, args.output)
+    print(json.dumps(report, indent=2))

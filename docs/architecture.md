@@ -1,38 +1,65 @@
-# DeepGuard AI — System Architecture Documentation
+# DeepGuard AI — System Architecture
 
-**Authors:** Amine Genin & Aymane Bensaadoun  
-**Program:** Master M2I — Cybersecurity & CEH (Group 9)
+**Project:** DeepGuard AI — Deepfake & Synthetic Voice Detection Platform  
+**Context:** Master M2I — Cybersecurity & CEH (Group 9)  
+**Members:** Amine Genin & Aymane Bensaadoun
 
 ---
 
-## 1. Architectural Overview
-
-DeepGuard AI follows a layered, defense-in-depth architecture separating the presentation layer (`frontend/`), the API & security enforcement layer (`backend/`), and the machine learning & forensic signal processing engine (`ml/`).
+## 1. Layered System Topology
 
 ```mermaid
-flowchart LR
-    User["Security Analyst / User"] --> UI["React + TypeScript SPA"]
-    UI -->|"Multipart Upload + REST"| SecGate["Security Middleware & Magic-Byte Validator"]
-    SecGate --> Ephemeral["UUID Ephemeral Storage (/tmp)"]
-    SecGate --> API["FastAPI REST Controllers"]
-    API --> DB[("SQLite + SQLAlchemy + Alembic")]
-    API --> VisualEngine["Visual Engine (OpenCV + EfficientNet-B0 / ResNet50)"]
-    API --> VideoEngine["Video Engine (Frame Sampling + Temporal Aggregator)"]
-    API --> AudioEngine["Audio Engine (Librosa + SpecCNN-2D / AudioResNet-1D)"]
+flowchart TD
+    subgraph Client["React + TypeScript Cybersecurity Frontend (frontend/)"]
+        P_Dash["Dashboard Page (/)"]
+        P_Img["Image Detection (/detect/image)"]
+        P_Vid["Video Detection (/detect/video)"]
+        P_Aud["Audio Detection (/detect/audio)"]
+        P_Hist["Analysis History (/history)"]
+        P_Eval["Model Evaluation (/evaluation)"]
+        P_Stat["Model Status (/models-status)"]
+        P_Set["Settings (/settings)"]
+    end
+
+    subgraph Backend["FastAPI Security & Orchestration Layer (backend/)"]
+        SecGate["Security Middleware (Magic Bytes, Size Caps, Path Sanitizer, IP Rate Limiter)"]
+        Routes["REST API v1 (/api/v1/*)"]
+        Svc["DetectionService (Checkpoint Loader & Mode Controller)"]
+        DB[("SQLite + SQLAlchemy 2.0 + Alembic")]
+    end
+
+    subgraph ML["PyTorch ML & Signal Forensics Engine (ml/)"]
+        ImgMod["ml/image: Haar Face Crop + 8-D ELA/DCT Forensics + EfficientNet-B0 / ResNet50"]
+        VidMod["ml/video: OpenCV Frame Extraction + Per-Frame Face Detection + Temporal Aggregator"]
+        AudMod["ml/audio: Librosa 16kHz Resampling + Log-Mel Spectrogram / MFCC + SpecCNN-2D / AudioResNet-1D"]
+    end
+
+    subgraph Weights["Checkpoint Integration Directory (models/)"]
+        W_Img["models/image/best_model.pth"]
+        W_Vid["models/video/best_model.pth"]
+        W_Aud["models/audio/best_model.pth"]
+    end
+
+    Client <-->|"JSON / Multipart Form"| SecGate
+    SecGate --> Routes
+    Routes --> DB
+    Routes --> Svc
+    Svc --> ImgMod
+    Svc --> VidMod
+    Svc --> AudMod
+    W_Img -.->|"Loaded when present"| ImgMod
+    W_Vid -.->|"Loaded when present"| VidMod
+    W_Aud -.->|"Loaded when present"| AudMod
 ```
 
 ---
 
-## 2. Component Responsibilities
+## 2. Two Operating Modes
 
-1. **Frontend (`frontend/src/`):**
-   - Built with React 18, TypeScript, Vite, Tailwind CSS, Recharts, and Lucide Icons.
-   - Communicates exclusively with `/api/v1/*` endpoints.
-   - Displays real database statistics, interactive frame timelines, ELA heatmaps, Log-Mel spectrograms, and test-set evaluation matrices.
-2. **Security Layer (`backend/app/core/security.py`):**
-   - Inspects the first 64 bytes of every upload to verify binary magic signatures (`PNG`, `JPEG`, `WEBP`, `BMP`, `MP4/MOV ftyp`, `AVI RIFF`, `WAV RIFF`, `MP3 ID3/sync`, `FLAC`, `OGG`).
-   - Actively blocks disguised executables (`MZ`, `\x7fELF`, `#!/`, `<?php`, `<script`).
-   - Enforces per-modality size limits and cleans up temporary files inside a `finally` block.
-3. **Machine Learning Engine (`ml/`):**
-   - Combines deep neural representations with explicit physical/signal-level forensic indicators so predictions are both accurate and explainable.
-
+1. **Production / Real Inference Mode (Default):**
+   - Checks whether trained checkpoints (`models/{image,video,audio}/best_model.pth`) exist and pass validation.
+   - If trained weights are present, runs real PyTorch inference.
+   - If trained weights are missing, returns a clear `HTTP 503 Service Unavailable` response explaining that the model is not trained yet—never fabricating predictions or suspicion scores.
+2. **Development Mode (Simulated Inference for UI Testing):**
+   - Enabled via `/models-status`, `/settings`, or `?mock=true`.
+   - Executes real media validation and preprocessing (OpenCV face cropping, ELA heatmap generation, video frame sampling, Librosa Log-Mel spectrogram rendering) and returns a clearly tagged `SIMULATED (DEV MODE)` result so the frontend, backend, and database can be tested end-to-end before Aymane completes model training.

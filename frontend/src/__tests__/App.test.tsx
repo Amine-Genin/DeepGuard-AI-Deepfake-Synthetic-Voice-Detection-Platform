@@ -5,6 +5,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { VerdictBadge } from "../components/VerdictBadge";
 import { SuspicionGauge } from "../components/SuspicionGauge";
 import { DetectionCenterPage } from "../pages/DetectionCenterPage";
+import { ModelStatusPage } from "../pages/ModelStatusPage";
 import { apiService } from "../services/api";
 
 vi.mock("../services/api", () => ({
@@ -14,15 +15,72 @@ vi.mock("../services/api", () => ({
     getAnalyses: vi.fn(),
     getAnalysisById: vi.fn(),
     deleteAnalysis: vi.fn(),
+    getModelsStatus: vi.fn(),
     getModelEvaluation: vi.fn(),
     getSettings: vi.fn(),
     updateSettings: vi.fn(),
   },
 }));
 
-describe("DeepGuard AI Frontend Component & Workflow Tests", () => {
+describe("DeepGuard AI Frontend Component & Workflow Tests (Without Trained Weights)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    (apiService.getModelsStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
+      operating_mode: "production_real_inference",
+      development_mode_enabled: false,
+      all_checkpoints_ready: false,
+      device_available: "cpu",
+      cuda_available: false,
+      active_settings: {
+        visual_model: "efficientnet_b0",
+        audio_model: "speccnn_2d",
+        uncertainty_threshold_low: 38,
+        uncertainty_threshold_high: 62,
+        max_video_frames: 16,
+        allow_mock_inference: false,
+      },
+      models: [
+        {
+          modality: "image",
+          model_name: "DeepGuard-Image-Classifier",
+          architecture: "efficientnet_b0",
+          trained: false,
+          status_label: "Not trained",
+          checkpoint_available: false,
+          checkpoint_path: "models/image/best_model.pth",
+          version: "1.0.0-untrained",
+          device: "cpu",
+          inference_ready: false,
+          message: "Checkpoint not found at models/image/best_model.pth",
+        },
+        {
+          modality: "video",
+          model_name: "DeepGuard-Video-Temporal-Classifier",
+          architecture: "efficientnet_b0",
+          trained: false,
+          status_label: "Not trained",
+          checkpoint_available: false,
+          checkpoint_path: "models/video/best_model.pth",
+          version: "1.0.0-untrained",
+          device: "cpu",
+          inference_ready: false,
+          message: "Checkpoint not found at models/video/best_model.pth",
+        },
+        {
+          modality: "audio",
+          model_name: "DeepGuard-Audio-Spoof-Classifier",
+          architecture: "speccnn_2d",
+          trained: false,
+          status_label: "Not trained",
+          checkpoint_available: false,
+          checkpoint_path: "models/audio/best_model.pth",
+          version: "1.0.0-untrained",
+          device: "cpu",
+          inference_ready: false,
+          message: "Checkpoint not found at models/audio/best_model.pth",
+        },
+      ],
+    });
   });
 
   it("renders VerdictBadge with appropriate classification labels", () => {
@@ -41,7 +99,21 @@ describe("DeepGuard AI Frontend Component & Workflow Tests", () => {
     expect(screen.getByText("84.6%")).toBeInTheDocument();
   });
 
-  it("validates uploaded file extensions in DetectionCenterPage and shows error on invalid file", async () => {
+  it("displays 'Not trained' status for Image, Video, and Audio models on ModelStatusPage", async () => {
+    render(
+      <MemoryRouter>
+        <ModelStatusPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      const badges = screen.getAllByText("Not trained");
+      expect(badges.length).toBe(3);
+      expect(screen.getByText("models/image/best_model.pth")).toBeInTheDocument();
+    });
+  });
+
+  it("validates uploaded file extensions in DetectionCenterPage and rejects invalid files", async () => {
     render(
       <MemoryRouter>
         <DetectionCenterPage />
@@ -61,31 +133,26 @@ describe("DeepGuard AI Frontend Component & Workflow Tests", () => {
   });
 
   it("accepts valid image upload and triggers API analysis workflow", async () => {
-    const mockAnalysisResponse = {
+    (apiService.analyzeMedia as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
       id: "test-analysis-123",
       filename: "face.png",
       media_type: "image",
       mime_type: "image/png",
       file_size_bytes: 2048,
       file_sha256: "abc123sha256",
-      prediction_label: "FAKE",
-      suspicion_score: 88.2,
-      confidence: 91.4,
+      prediction_label: "UNCERTAIN",
+      suspicion_score: 50.0,
+      confidence: 50.0,
       uncertainty_threshold_low: 38.0,
       uncertainty_threshold_high: 62.0,
-      model_id: "efficientnet_b0_v1",
-      inference_mode: "trained_checkpoint",
-      processing_duration_ms: 42.5,
+      model_id: "efficientnet_b0_dev_simulated",
+      inference_mode: "development_simulated",
+      processing_duration_ms: 22.5,
       created_at: new Date().toISOString(),
       probabilistic_disclaimer: "Probabilistic result",
-      details: { findings: ["Detected seam"] },
-    };
+      details: { is_simulated: true, findings: ["Simulated"] },
+    });
 
-    (apiService.analyzeMedia as ReturnType<typeof vi.fn>).mockResolvedValueOnce(
-      mockAnalysisResponse
-    );
-
-    // Mock URL.createObjectURL for jsdom
     global.URL.createObjectURL = vi.fn(() => "blob:mock-preview-url");
     global.URL.revokeObjectURL = vi.fn();
 
@@ -118,4 +185,3 @@ describe("DeepGuard AI Frontend Component & Workflow Tests", () => {
     });
   });
 });
-

@@ -1,5 +1,5 @@
-import React, { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useEffect, useRef, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   AlertCircle,
   CheckCircle2,
@@ -8,11 +8,12 @@ import {
   FileVideo,
   Loader2,
   Shield,
+  ShieldAlert,
   Sparkles,
   UploadCloud,
 } from "lucide-react";
 import { apiService } from "../services/api";
-import type { MediaModality } from "../types/api";
+import type { MediaModality, ModalityModelStatus } from "../types/api";
 import { formatBytes } from "../utils/cn";
 import { createSamplePortraitFile, createSampleWavFile } from "../utils/sampleGenerator";
 
@@ -63,8 +64,18 @@ const MODALITY_CONFIG: Record<
 };
 
 export const DetectionCenterPage: React.FC = () => {
-  const [modality, setModality] = useState<MediaModality>("image");
-  const [selectedModel, setSelectedModel] = useState<string>("efficientnet_b0");
+  const { modalityParam } = useParams<{ modalityParam?: string }>();
+  const initialModality: MediaModality =
+    modalityParam === "video" || modalityParam === "audio" || modalityParam === "image"
+      ? modalityParam
+      : "image";
+
+  const [modality, setModality] = useState<MediaModality>(initialModality);
+  const [selectedModel, setSelectedModel] = useState<string>(
+    MODALITY_CONFIG[initialModality].models[0].id
+  );
+  const [modelStatus, setModelStatus] = useState<ModalityModelStatus | null>(null);
+  const [useDevMock, setUseDevMock] = useState<boolean>(false);
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -72,6 +83,32 @@ export const DetectionCenterPage: React.FC = () => {
   const [progressStep, setProgressStep] = useState<string>("");
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (
+      modalityParam === "image" ||
+      modalityParam === "video" ||
+      modalityParam === "audio"
+    ) {
+      setModality(modalityParam);
+      setSelectedModel(MODALITY_CONFIG[modalityParam].models[0].id);
+      setFile(null);
+      setValidationError(null);
+    }
+  }, [modalityParam]);
+
+  useEffect(() => {
+    apiService
+      .getModelsStatus()
+      .then((res) => {
+        const found = res.models.find((m) => m.modality === modality) || null;
+        setModelStatus(found);
+        setUseDevMock(res.development_mode_enabled);
+      })
+      .catch(() => {
+        // Ignore in offline unit tests
+      });
+  }, [modality]);
 
   const currentConfig = MODALITY_CONFIG[modality];
 
@@ -82,6 +119,7 @@ export const DetectionCenterPage: React.FC = () => {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setPreviewUrl(null);
     setValidationError(null);
+    navigate(`/detect/${newModality}`);
   };
 
   const validateAndSelectFile = (candidate: File) => {
@@ -133,22 +171,13 @@ export const DetectionCenterPage: React.FC = () => {
     setValidationError(null);
     setProgressStep("Validating binary file signature (magic bytes) & SHA-256 integrity...");
 
-    const timer1 = setTimeout(() => {
-      setProgressStep(
-        modality === "image"
-          ? "Extracting facial region, computing ELA heatmap & running PyTorch CNN forward pass..."
-          : modality === "video"
-          ? "Sampling video frames via OpenCV, localizing faces & aggregating temporal suspicion..."
-          : "Resampling to 16 kHz mono, computing 64-band Log-Mel Spectrogram & running PyTorch Audio CNN..."
-      );
-    }, 350);
-
     try {
-      const result = await apiService.analyzeMedia(modality, file, { model: selectedModel });
-      clearTimeout(timer1);
+      const result = await apiService.analyzeMedia(modality, file, {
+        model: selectedModel,
+        mock: useDevMock,
+      });
       navigate(`/results/${result.id}`, { state: { analysis: result } });
     } catch (err) {
-      clearTimeout(timer1);
       setValidationError(err instanceof Error ? err.message : "Analysis failed");
     } finally {
       setIsAnalyzing(false);
@@ -163,7 +192,7 @@ export const DetectionCenterPage: React.FC = () => {
           Forensic Detection Center
         </h2>
         <p className="text-sm text-slate-400 mt-1">
-          Submit images, videos, or voice recordings for multi-layer neural and physical signal verification
+          Submit images, videos, or voice recordings for neural and signal-level verification
         </p>
       </div>
 
@@ -187,12 +216,10 @@ export const DetectionCenterPage: React.FC = () => {
                 <div className="flex items-center gap-2.5">
                   <Icon className={`w-5 h-5 ${active ? "text-cyan-300" : "text-slate-400"}`} />
                   <span className="font-semibold text-sm text-white capitalize">
-                    {mod} Analysis
+                    {mod} Detection
                   </span>
                 </div>
-                {active && (
-                  <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-                )}
+                {active && <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />}
               </div>
               <p className="text-xs text-slate-400 mt-2 line-clamp-2">
                 {MODALITY_CONFIG[mod].subtitle}
@@ -201,6 +228,34 @@ export const DetectionCenterPage: React.FC = () => {
           );
         })}
       </div>
+
+      {/* Model Checkpoint Status Banner */}
+      {modelStatus && !modelStatus.trained && (
+        <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+          <div className="flex items-start gap-3">
+            <ShieldAlert className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+            <div>
+              <span className="font-bold text-amber-300 block">
+                {modality.toUpperCase()} Model Status: Not Trained Yet ({modelStatus.checkpoint_path})
+              </span>
+              <span className="text-slate-300">
+                Real inference awaits trained weights from Aymane. You can enable{" "}
+                <strong>Development Mode (Simulated Inference)</strong> to test the upload &amp; preprocessing workflow now.
+              </span>
+            </div>
+          </div>
+
+          <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-900 border border-amber-500/40 text-amber-200 cursor-pointer shrink-0 font-mono">
+            <input
+              type="checkbox"
+              checked={useDevMock}
+              onChange={(e) => setUseDevMock(e.target.checked)}
+              className="accent-amber-400"
+            />
+            Simulate Inference (Dev Mode)
+          </label>
+        </div>
+      )}
 
       {/* Main Upload & Configuration Card */}
       <div className="cyber-card rounded-2xl p-6 lg:p-8 space-y-6">
@@ -212,7 +267,6 @@ export const DetectionCenterPage: React.FC = () => {
             </p>
           </div>
 
-          {/* Model Selector */}
           <div className="flex items-center gap-3">
             <label htmlFor="model-select" className="text-xs font-mono text-slate-400">
               Model Architecture:
@@ -232,27 +286,25 @@ export const DetectionCenterPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Quick Demo Sample Buttons for Image & Audio */}
         {(modality === "image" || modality === "audio") && (
           <div className="flex flex-wrap items-center gap-2.5 bg-slate-900/70 p-3.5 rounded-xl border border-slate-800/80">
             <span className="text-xs text-slate-400 flex items-center gap-1.5 mr-2">
               <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
-              Instant Test Samples:
+              Test Preprocessing Samples:
             </span>
             <button
               type="button"
               onClick={() => handleLoadQuickSample(false)}
               className="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition-all"
             >
-              Load Authentic {modality === "image" ? "Portrait (Real)" : "Speech (Bonafide)"}
+              Load Sample {modality === "image" ? "Portrait (PNG)" : "Voice Recording (WAV)"}
             </button>
-            <button
-              type="button"
-              onClick={() => handleLoadQuickSample(true)}
-              className="px-3 py-1.5 rounded-lg text-xs font-medium bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/30 transition-all"
+            <Link
+              to="/models-status"
+              className="ml-auto text-xs text-cyan-400 hover:underline font-mono"
             >
-              Load Manipulated {modality === "image" ? "Deepfake Image" : "Synthetic Vocoder Voice"}
-            </button>
+              Check Model Status &rarr;
+            </Link>
           </div>
         )}
 
@@ -350,7 +402,6 @@ export const DetectionCenterPage: React.FC = () => {
           </div>
         )}
 
-        {/* Progress Indicator */}
         {isAnalyzing && (
           <div className="p-4 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center gap-3 text-xs text-cyan-200 font-mono">
             <Loader2 className="w-4 h-4 animate-spin text-cyan-400 shrink-0" />
@@ -361,4 +412,3 @@ export const DetectionCenterPage: React.FC = () => {
     </div>
   );
 };
-

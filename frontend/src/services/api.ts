@@ -3,6 +3,7 @@ import type {
   DashboardStatsResponse,
   EvaluationResponse,
   MediaModality,
+  ModelsStatusResponse,
   PaginatedAnalysesResponse,
   RuntimeSettings,
 } from "../types/api";
@@ -84,27 +85,14 @@ export const apiService = {
     return handleResponse<{ status: string; id: string }>(res);
   },
 
+  async getModelsStatus(): Promise<ModelsStatusResponse> {
+    const res = await fetch(`${API_BASE}/models/status`);
+    return handleResponse<ModelsStatusResponse>(res);
+  },
+
   async getModelEvaluation(): Promise<EvaluationResponse> {
     const res = await fetch(`${API_BASE}/models/evaluation`);
     return handleResponse<EvaluationResponse>(res);
-  },
-
-  async getModelsRegistry(): Promise<{
-    models: Array<{
-      model_id: string;
-      architecture: string;
-      name: string;
-      modality: string;
-      framework: string;
-      checkpoint_available: boolean;
-      checkpoint_file: string;
-      is_active: boolean;
-      description: string;
-    }>;
-    active_settings: RuntimeSettings;
-  }> {
-    const res = await fetch(`${API_BASE}/models`);
-    return handleResponse(res);
   },
 
   async getSettings(): Promise<{ config: RuntimeSettings; system_info: Record<string, unknown> }> {
@@ -121,4 +109,3 @@ export const apiService = {
     return handleResponse(res);
   },
 };
-

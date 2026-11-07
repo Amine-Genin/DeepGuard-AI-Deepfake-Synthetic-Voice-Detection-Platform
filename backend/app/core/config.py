@@ -1,5 +1,6 @@
 """
 Application Configuration for DeepGuard AI using Pydantic Settings.
+Supports configurable model checkpoint paths via environment variables or YAML configs.
 """
 
 from pathlib import Path
@@ -27,6 +28,15 @@ class Settings(BaseSettings):
     MAX_VIDEO_FRAMES: int = 16
     RATE_LIMIT_PER_MINUTE: int = 120
 
+    # Configurable Model Checkpoint Paths (No Hardcoded Paths)
+    IMAGE_MODEL_CONFIG: str = str(PROJECT_ROOT / "models" / "image" / "config.yaml")
+    VIDEO_MODEL_CONFIG: str = str(PROJECT_ROOT / "models" / "video" / "config.yaml")
+    AUDIO_MODEL_CONFIG: str = str(PROJECT_ROOT / "models" / "audio" / "config.yaml")
+
+    IMAGE_CHECKPOINT_PATH: str = str(PROJECT_ROOT / "models" / "image" / "best_model.pth")
+    VIDEO_CHECKPOINT_PATH: str = str(PROJECT_ROOT / "models" / "video" / "best_model.pth")
+    AUDIO_CHECKPOINT_PATH: str = str(PROJECT_ROOT / "models" / "audio" / "best_model.pth")
+
     DEFAULT_VISUAL_MODEL: str = "efficientnet_b0"
     DEFAULT_AUDIO_MODEL: str = "speccnn_2d"
     UNCERTAINTY_THRESHOLD_LOW: float = 38.0
@@ -42,4 +52,3 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
-

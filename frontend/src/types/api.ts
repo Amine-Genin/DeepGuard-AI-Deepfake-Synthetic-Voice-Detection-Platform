@@ -24,7 +24,7 @@ export interface SuspiciousTimestamp {
 }
 
 export interface AnalysisResponse {
-  id: string;
+  id: str;
   filename: string;
   media_type: MediaModality;
   mime_type: string;
@@ -41,13 +41,11 @@ export interface AnalysisResponse {
   created_at: string;
   probabilistic_disclaimer: string;
   details: {
+    is_simulated?: boolean;
     face_detected?: boolean;
     num_faces?: number;
     bbox?: { x: number; y: number; width: number; height: number };
     resolution?: string;
-    nn_raw_score?: number;
-    forensic_heuristic_score?: number;
-    acoustic_heuristic_score?: number;
     forensic_metrics?: Record<string, number>;
     acoustic_metrics?: Record<string, number>;
     findings?: string[];
@@ -67,6 +65,8 @@ export interface AnalysisResponse {
     keyframe_preview_base64?: string;
   };
 }
+
+type str = string;
 
 export interface AnalysisListItem {
   id: string;
@@ -112,17 +112,42 @@ export interface DashboardStatsResponse {
   }>;
 }
 
+export interface ModalityModelStatus {
+  modality: "image" | "video" | "audio";
+  model_name: string;
+  architecture: string;
+  trained: boolean;
+  status_label: "Trained" | "Not trained";
+  checkpoint_available: boolean;
+  checkpoint_path: string;
+  version: string;
+  device: string;
+  inference_ready: boolean;
+  message: string;
+}
+
+export interface ModelsStatusResponse {
+  operating_mode: "production_real_inference" | "development_simulated";
+  development_mode_enabled: boolean;
+  all_checkpoints_ready: boolean;
+  device_available: string;
+  cuda_available: boolean;
+  models: ModalityModelStatus[];
+  active_settings: RuntimeSettings;
+}
+
 export interface ModelEvaluationItem {
   model_id: string;
   architecture: string;
-  modality: "image" | "audio";
+  modality: "image" | "video" | "audio";
   test_samples: number;
   accuracy: number;
   precision: number;
   recall: number;
   f1_score: number;
   roc_auc: number;
-  dataset_source: string;
+  checkpoint_path?: string;
+  evaluated_at?: string;
   confusion_matrix: {
     tn: number;
     fp: number;
@@ -130,25 +155,12 @@ export interface ModelEvaluationItem {
     tp: number;
   };
   roc_curve: Array<{ fpr: number; tpr: number }>;
-  training_summary?: {
-    epochs: number;
-    best_val_loss: number;
-    best_val_acc: number;
-    training_duration_sec: number;
-    history: Array<{
-      epoch: number;
-      train_loss: number;
-      train_acc: number;
-      val_loss: number;
-      val_acc: number;
-    }>;
-  };
 }
 
 export interface EvaluationResponse {
+  evaluation_ready: boolean;
   generated_at: string | null;
-  total_benchmark_duration_sec?: number;
-  dataset_manifest?: Record<string, unknown>;
+  message?: string;
   models: ModelEvaluationItem[];
 }
 
@@ -160,4 +172,3 @@ export interface RuntimeSettings {
   max_video_frames: number;
   allow_mock_inference: boolean;
 }
-

@@ -1,62 +1,84 @@
 """
-Training pipeline for Visual Deepfake Detection models (EfficientNet-B0 & ResNet50).
-Supports FaceForensics++, DFDC, and local calibration datasets.
+Configurable Training Script for Image Deepfake Detection (EfficientNet-B0 / ResNet50).
+Prepared for execution by Aymane Bensaadoun (see docs/TRAINING_HANDOVER.md).
+
+Usage:
+  python ml/image/train.py --config ml/configs/image.yaml
 """
 
 import argparse
 import json
+import random
 import time
 from pathlib import Path
-from typing import Dict, Literal
+from typing import Any, Dict
+import numpy as np
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
+import yaml
 
 from ml.image.dataset import DeepfakeImageDataset
-from ml.image.models import build_visual_model
+from ml.image.model import build_visual_model
 
 
-def train_visual_model(
-    data_dir: Path,
-    checkpoint_dir: Path,
-    architecture: Literal["efficientnet_b0", "resnet50"] = "efficientnet_b0",
-    epochs: int = 10,
-    batch_size: int = 16,
-    learning_rate: float = 1e-3,
-    pretrained: bool = False,
-    device_str: str = "auto",
-) -> Dict[str, object]:
-    """Train a visual deepfake detection model and save the best checkpoint."""
-    if device_str == "auto":
-        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    else:
-        device = torch.device(device_str)
+def set_reproducible_seed(seed: int = 42) -> None:
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
+
+def load_yaml_config(config_path: Path) -> Dict[str, Any]:
+    if not config_path.exists():
+        raise FileNotFoundError(f"Configuration file not found: {config_path}")
+    return yaml.safe_load(config_path.read_text(encoding="utf-8"))
+
+
+def train_visual_model_from_config(config_path: Path) -> Dict[str, Any]:
+    cfg = load_yaml_config(config_path)
+    train_cfg = cfg.get("training", {})
+
+    seed = int(train_cfg.get("seed", 42))
+    set_reproducible_seed(seed)
+
+    architecture = str(cfg.get("architecture", "efficientnet_b0"))
+    data_dir = Path(cfg.get("dataset_dir", "datasets/processed/image"))
+    output_dir = Path(cfg.get("output_dir", "models/image"))
+    ckpt_path = Path(cfg.get("checkpoint_path", output_dir / "best_model.pth"))
+
+    epochs = int(train_cfg.get("epochs", 15))
+    batch_size = int(train_cfg.get("batch_size", 16))
+    learning_rate = float(train_cfg.get("learning_rate", 5e-4))
+    weight_decay = float(train_cfg.get("weight_decay", 1e-4))
+    pretrained = bool(train_cfg.get("pretrained_backbone", True))
+    device_str = str(train_cfg.get("device", "auto"))
+
+    device = (
+        torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        if device_str == "auto"
+        else torch.device(device_str)
+    )
 
     train_dataset = DeepfakeImageDataset(data_dir / "train", train=True)
     val_dataset = DeepfakeImageDataset(data_dir / "val", train=False)
 
     if len(train_dataset) == 0 or len(val_dataset) == 0:
         raise RuntimeError(
-            f"Dataset splits at {data_dir} are empty. Run scripts/prepare_datasets.py first."
+            f"Dataset splits at '{data_dir}' are empty. Run 'python scripts/prepare_datasets.py --modality image' first."
         )
 
-    train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, drop_last=False)
+    train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True)
     val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False)
 
-    model = build_visual_model(architecture=architecture, pretrained=pretrained).to(device)
-    # On CPU, freeze early convolutional stages to accelerate transfer/head training while training top layers + forensic fusion head
-    if device.type == "cpu":
-        for name, param in model.backbone.named_parameters():
-            if not any(k in name for k in ("features.7", "features.8", "layer4")):
-                param.requires_grad = False
-
-    trainable_params = [p for p in model.parameters() if p.requires_grad]
+    model = build_visual_model(architecture=architecture, pretrained=pretrained).to(device)  # type: ignore[arg-type]
     criterion = nn.BCEWithLogitsLoss()
-    optimizer = torch.optim.AdamW(trainable_params, lr=learning_rate * 2.5, weight_decay=1e-4)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=weight_decay)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=max(1, epochs))
 
-    checkpoint_dir.mkdir(parents=True, exist_ok=True)
-    ckpt_path = checkpoint_dir / f"{architecture}_best.pt"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    ckpt_path.parent.mkdir(parents=True, exist_ok=True)
 
     best_val_loss = float("inf")
     best_val_acc = 0.0
@@ -65,15 +87,10 @@ def train_visual_model(
 
     for epoch in range(1, epochs + 1):
         model.train()
-        train_loss_sum = 0.0
-        train_correct = 0
-        train_total = 0
+        train_loss_sum, train_correct, train_total = 0.0, 0, 0
 
         for img_t, forensic_t, label_t in train_loader:
-            img_t = img_t.to(device)
-            forensic_t = forensic_t.to(device)
-            label_t = label_t.to(device)
-
+            img_t, forensic_t, label_t = img_t.to(device), forensic_t.to(device), label_t.to(device)
             optimizer.zero_grad()
             logits = model(img_t, forensic_t)
             loss = criterion(logits, label_t)
@@ -88,16 +105,10 @@ def train_visual_model(
         scheduler.step()
 
         model.eval()
-        val_loss_sum = 0.0
-        val_correct = 0
-        val_total = 0
-
+        val_loss_sum, val_correct, val_total = 0.0, 0, 0
         with torch.no_grad():
             for img_t, forensic_t, label_t in val_loader:
-                img_t = img_t.to(device)
-                forensic_t = forensic_t.to(device)
-                label_t = label_t.to(device)
-
+                img_t, forensic_t, label_t = img_t.to(device), forensic_t.to(device), label_t.to(device)
                 logits = model(img_t, forensic_t)
                 loss = criterion(logits, label_t)
                 val_loss_sum += float(loss.item()) * img_t.size(0)
@@ -123,44 +134,37 @@ def train_visual_model(
             best_val_acc = max(best_val_acc, val_acc)
             torch.save(
                 {
+                    "modality": "image",
                     "architecture": architecture,
+                    "version": str(cfg.get("version", "1.0.0")),
                     "model_state_dict": model.state_dict(),
                     "epoch": epoch,
                     "val_loss": round(val_loss, 4),
                     "val_acc": round(val_acc, 4),
-                    "train_samples": len(train_dataset),
-                    "val_samples": len(val_dataset),
+                    "config": cfg,
                 },
                 ckpt_path,
             )
 
-    duration_sec = round(time.perf_counter() - start_time, 2)
-    return {
+    training_summary = {
+        "modality": "image",
         "architecture": architecture,
         "checkpoint_path": str(ckpt_path),
         "best_val_loss": round(best_val_loss, 4),
         "best_val_acc": round(best_val_acc, 4),
-        "training_duration_sec": duration_sec,
+        "training_duration_sec": round(time.perf_counter() - start_time, 2),
+        "device": str(device),
         "history": history,
     }
 
+    (output_dir / "training_metrics.json").write_text(json.dumps(training_summary, indent=2), encoding="utf-8")
+    (output_dir / "config.yaml").write_text(yaml.safe_dump(cfg, sort_keys=False), encoding="utf-8")
+    return training_summary
+
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Train DeepGuard AI Visual Deepfake Classifier")
-    parser.add_argument("--data-dir", type=Path, default=Path("datasets/processed/image"))
-    parser.add_argument("--checkpoint-dir", type=Path, default=Path("models/checkpoints"))
-    parser.add_argument("--arch", type=str, default="efficientnet_b0", choices=["efficientnet_b0", "resnet50"])
-    parser.add_argument("--epochs", type=int, default=10)
-    parser.add_argument("--batch-size", type=int, default=16)
-    parser.add_argument("--lr", type=float, default=1e-3)
+    parser = argparse.ArgumentParser(description="Train DeepGuard AI Image Deepfake Model")
+    parser.add_argument("--config", type=Path, default=Path("ml/configs/image.yaml"))
     args = parser.parse_args()
-
-    summary = train_visual_model(
-        data_dir=args.data_dir,
-        checkpoint_dir=args.checkpoint_dir,
-        architecture=args.arch,
-        epochs=args.epochs,
-        batch_size=args.batch_size,
-        learning_rate=args.lr,
-    )
-    print(json.dumps(summary, indent=2))
+    result = train_visual_model_from_config(args.config)
+    print(json.dumps(result, indent=2))

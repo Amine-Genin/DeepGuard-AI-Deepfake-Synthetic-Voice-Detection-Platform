@@ -1,44 +1,49 @@
 """
-Unified ML Detection & Model Registry Service for DeepGuard AI.
-Integrates ImageDeepfakeDetector, VideoDeepfakeDetector, and AudioDeepfakeDetector.
-Strictly distinguishes real PyTorch model inference from optional UI mock testing.
+Unified ML Detection & Model Loading Service for DeepGuard AI.
+Manages Image, Video, and Audio detectors, checks whether trained weights
+(`models/{image,video,audio}/best_model.pth`) exist, and enforces strict separation
+between Production Mode (real inference only) and Development Mode (simulated UI testing).
 """
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List, Literal, Optional
+from typing import Any, Dict, List, Optional
 from sqlalchemy.orm import Session
+import torch
 
 from backend.app.core.config import PROJECT_ROOT, settings
 from backend.app.models.entities import SystemSettingRecord
 from ml.audio.inference import AudioDeepfakeDetector
 from ml.image.inference import ImageDeepfakeDetector
+from ml.image.model import ModelNotTrainedError
 from ml.video.inference import VideoDeepfakeDetector
 
 
-CHECKPOINT_DIR = PROJECT_ROOT / "models" / "checkpoints"
-EVAL_METRICS_PATH = PROJECT_ROOT / "models" / "evaluation_metrics.json"
-
-
 class DetectionService:
-    """Singleton service holding initialized PyTorch visual, video, and audio detectors."""
+    """Service coordinating model status checks, checkpoint loading, and modality inference."""
 
     def __init__(self) -> None:
         self.image_detector = ImageDeepfakeDetector(
-            checkpoint_dir=CHECKPOINT_DIR,
-            architecture=settings.DEFAULT_VISUAL_MODEL,  # type: ignore[arg-type]
+            checkpoint_path=Path(settings.IMAGE_CHECKPOINT_PATH),
+            architecture=settings.DEFAULT_VISUAL_MODEL,
             device_str=settings.DEVICE,
         )
-        self.video_detector = VideoDeepfakeDetector(self.image_detector)
+        self.video_detector = VideoDeepfakeDetector(
+            checkpoint_path=Path(settings.VIDEO_CHECKPOINT_PATH),
+            fallback_image_checkpoint_path=Path(settings.IMAGE_CHECKPOINT_PATH),
+            architecture=settings.DEFAULT_VISUAL_MODEL,
+            device_str=settings.DEVICE,
+        )
         self.audio_detector = AudioDeepfakeDetector(
-            checkpoint_dir=CHECKPOINT_DIR,
-            architecture=settings.DEFAULT_AUDIO_MODEL,  # type: ignore[arg-type]
+            checkpoint_path=Path(settings.AUDIO_CHECKPOINT_PATH),
+            architecture=settings.DEFAULT_AUDIO_MODEL,
             device_str=settings.DEVICE,
         )
 
     def reload_models(self) -> None:
-        self.image_detector.reload_checkpoints()
-        self.audio_detector.reload_checkpoints()
+        self.image_detector.reload_checkpoint()
+        self.video_detector.reload_checkpoint()
+        self.audio_detector.reload_checkpoint()
 
     def get_runtime_settings(self, db: Session) -> Dict[str, Any]:
         record = db.query(SystemSettingRecord).filter(SystemSettingRecord.key == "runtime_config").first()
@@ -71,172 +76,113 @@ class DetectionService:
         self,
         image_path: Path,
         db: Session,
-        model_override: Optional[Literal["efficientnet_b0", "resnet50"]] = None,
+        model_override: Optional[str] = None,
         use_mock: bool = False,
     ) -> Dict[str, Any]:
         cfg = self.get_runtime_settings(db)
-        arch = model_override or cfg["visual_model"]
-        low_th = float(cfg["uncertainty_threshold_low"])
-        high_th = float(cfg["uncertainty_threshold_high"])
-
-        if use_mock or bool(cfg.get("allow_mock_inference", False)):
-            return {
-                "prediction_label": "FAKE",
-                "suspicion_score": 78.5,
-                "confidence": 82.0,
-                "uncertainty_threshold_low": low_th,
-                "uncertainty_threshold_high": high_th,
-                "processing_duration_ms": 12.4,
-                "model_id": f"{arch}_mock",
-                "inference_mode": "mock_ui_test",
-                "face_detected": True,
-                "num_faces": 1,
-                "bbox": {"x": 32, "y": 32, "width": 160, "height": 160},
-                "forensic_metrics": {"ela_mean": 0.45, "boundary_seam_anomaly": 0.72},
-                "findings": ["[MOCK MODE] Simulated visual deepfake detection result for UI testing."],
-            }
-
-        self.image_detector.reload_checkpoints()
+        if model_override:
+            self.image_detector.architecture = model_override
+        allow_dev = use_mock or bool(cfg.get("allow_mock_inference", False))
         return self.image_detector.predict_file(
             image_path=image_path,
-            architecture=arch,
-            low_threshold=low_th,
-            high_threshold=high_th,
+            low_threshold=float(cfg["uncertainty_threshold_low"]),
+            high_threshold=float(cfg["uncertainty_threshold_high"]),
+            allow_dev_mock=allow_dev,
         )
 
     def analyze_video(
         self,
         video_path: Path,
         db: Session,
-        model_override: Optional[Literal["efficientnet_b0", "resnet50"]] = None,
+        model_override: Optional[str] = None,
         use_mock: bool = False,
     ) -> Dict[str, Any]:
         cfg = self.get_runtime_settings(db)
-        arch = model_override or cfg["visual_model"]
-        low_th = float(cfg["uncertainty_threshold_low"])
-        high_th = float(cfg["uncertainty_threshold_high"])
-        max_frames = int(cfg["max_video_frames"])
-
-        if use_mock or bool(cfg.get("allow_mock_inference", False)):
-            return {
-                "prediction_label": "FAKE",
-                "suspicion_score": 74.2,
-                "confidence": 79.5,
-                "uncertainty_threshold_low": low_th,
-                "uncertainty_threshold_high": high_th,
-                "processing_duration_ms": 45.0,
-                "model_id": f"{arch}_video_mock",
-                "inference_mode": "mock_ui_test",
-                "analyzed_frames_count": 8,
-                "faces_detected_count": 8,
-                "suspicious_frames_count": 5,
-                "frame_predictions": [],
-                "suspicious_timestamps": [],
-                "findings": ["[MOCK MODE] Simulated video deepfake detection result for UI testing."],
-            }
-
-        self.image_detector.reload_checkpoints()
+        if model_override:
+            self.video_detector.architecture = model_override
+        allow_dev = use_mock or bool(cfg.get("allow_mock_inference", False))
         return self.video_detector.predict_video(
             video_path=video_path,
-            architecture=arch,
-            max_frames=max_frames,
-            low_threshold=low_th,
-            high_threshold=high_th,
+            max_frames=int(cfg["max_video_frames"]),
+            low_threshold=float(cfg["uncertainty_threshold_low"]),
+            high_threshold=float(cfg["uncertainty_threshold_high"]),
+            allow_dev_mock=allow_dev,
         )
 
     def analyze_audio(
         self,
         audio_path: Path,
         db: Session,
-        model_override: Optional[Literal["speccnn_2d", "audioresnet_1d"]] = None,
+        model_override: Optional[str] = None,
         use_mock: bool = False,
     ) -> Dict[str, Any]:
         cfg = self.get_runtime_settings(db)
-        arch = model_override or cfg["audio_model"]
-        low_th = float(cfg["uncertainty_threshold_low"])
-        high_th = float(cfg["uncertainty_threshold_high"])
-
-        if use_mock or bool(cfg.get("allow_mock_inference", False)):
-            return {
-                "prediction_label": "SYNTHETIC VOICE",
-                "suspicion_score": 81.0,
-                "confidence": 85.0,
-                "uncertainty_threshold_low": low_th,
-                "uncertainty_threshold_high": high_th,
-                "processing_duration_ms": 18.2,
-                "model_id": f"{arch}_mock",
-                "inference_mode": "mock_ui_test",
-                "acoustic_metrics": {"high_mfcc_temporal_std": 3.1, "syllabic_envelope_cv": 0.21},
-                "findings": ["[MOCK MODE] Simulated synthetic voice detection result for UI testing."],
-            }
-
-        self.audio_detector.reload_checkpoints()
+        if model_override:
+            self.audio_detector.architecture = model_override
+        allow_dev = use_mock or bool(cfg.get("allow_mock_inference", False))
         return self.audio_detector.predict_file(
             audio_path=audio_path,
-            architecture=arch,
-            low_threshold=low_th,
-            high_threshold=high_th,
+            low_threshold=float(cfg["uncertainty_threshold_low"]),
+            high_threshold=float(cfg["uncertainty_threshold_high"]),
+            allow_dev_mock=allow_dev,
         )
 
-    def get_registered_models(self, db: Session) -> List[Dict[str, Any]]:
-        self.reload_models()
+    def get_models_status(self, db: Session) -> Dict[str, Any]:
+        """Return detailed training, checkpoint, device, and readiness status for Image, Video, and Audio models."""
         cfg = self.get_runtime_settings(db)
-        return [
-            {
-                "model_id": "efficientnet_b0_v1",
-                "architecture": "efficientnet_b0",
-                "name": "EfficientNet-B0 + Forensic Artifact Fusion",
-                "modality": "image / video",
-                "framework": "PyTorch",
-                "checkpoint_available": self.image_detector.checkpoint_loaded.get("efficientnet_b0", False),
-                "checkpoint_file": "models/checkpoints/efficientnet_b0_best.pt",
-                "is_active": cfg["visual_model"] == "efficientnet_b0",
-                "description": "Transfer-learning CNN backbone fused with 8-D ELA, DCT, and facial boundary seam features.",
-            },
-            {
-                "model_id": "resnet50_v1",
-                "architecture": "resnet50",
-                "name": "ResNet50 + Forensic Artifact Fusion",
-                "modality": "image / video",
-                "framework": "PyTorch",
-                "checkpoint_available": self.image_detector.checkpoint_loaded.get("resnet50", False),
-                "checkpoint_file": "models/checkpoints/resnet50_best.pt",
-                "is_active": cfg["visual_model"] == "resnet50",
-                "description": "Deep residual network fused with 8-D physical image forensics branch for comparative evaluation.",
-            },
-            {
-                "model_id": "speccnn_2d_v1",
-                "architecture": "speccnn_2d",
-                "name": "SpecCNN-2D (Log-Mel Spectrogram + Acoustic Fusion)",
-                "modality": "audio",
-                "framework": "PyTorch + Librosa",
-                "checkpoint_available": self.audio_detector.checkpoint_loaded.get("speccnn_2d", False),
-                "checkpoint_file": "models/checkpoints/speccnn_2d_best.pt",
-                "is_active": cfg["audio_model"] == "speccnn_2d",
-                "description": "2D CNN over 64-band Log-Mel spectrograms fused with 10-D ASVspoof vocoder & prosody features.",
-            },
-            {
-                "model_id": "audioresnet_1d_v1",
-                "architecture": "audioresnet_1d",
-                "name": "AudioResNet-1D (Temporal Spectral ResNet)",
-                "modality": "audio",
-                "framework": "PyTorch + Librosa",
-                "checkpoint_available": self.audio_detector.checkpoint_loaded.get("audioresnet_1d", False),
-                "checkpoint_file": "models/checkpoints/audioresnet_1d_best.pt",
-                "is_active": cfg["audio_model"] == "audioresnet_1d",
-                "description": "1D Residual temporal convolution network over spectral trajectories fused with acoustic features.",
-            },
-        ]
+        img_status = self.image_detector.get_status()
+        vid_status = self.video_detector.get_status()
+        aud_status = self.audio_detector.get_status()
+
+        models_list = [img_status, vid_status, aud_status]
+        all_trained = all(m["trained"] for m in models_list)
+        dev_mode_enabled = bool(cfg.get("allow_mock_inference", False))
+
+        return {
+            "operating_mode": "development_simulated" if dev_mode_enabled else "production_real_inference",
+            "development_mode_enabled": dev_mode_enabled,
+            "all_checkpoints_ready": all_trained,
+            "device_available": "cuda" if torch.cuda.is_available() else "cpu",
+            "cuda_available": torch.cuda.is_available(),
+            "models": models_list,
+            "active_settings": cfg,
+        }
 
     def get_evaluation_metrics(self) -> Dict[str, Any]:
-        if EVAL_METRICS_PATH.exists():
-            return json.loads(EVAL_METRICS_PATH.read_text(encoding="utf-8"))
+        """
+        Load evaluation metrics strictly from actual evaluation output files produced by
+        `ml/{image,video,audio}/evaluate.py`. Never fabricates or shows fake metrics.
+        """
+        eval_files = [
+            PROJECT_ROOT / "models" / "image" / "evaluation_metrics.json",
+            PROJECT_ROOT / "models" / "video" / "evaluation_metrics.json",
+            PROJECT_ROOT / "models" / "audio" / "evaluation_metrics.json",
+        ]
+        loaded_models: List[Dict[str, Any]] = []
+        latest_ts: Optional[str] = None
+
+        for path in eval_files:
+            if path.exists():
+                try:
+                    data = json.loads(path.read_text(encoding="utf-8"))
+                    loaded_models.append(data)
+                    if data.get("evaluated_at"):
+                        latest_ts = str(data["evaluated_at"])
+                except Exception:
+                    pass
+
         return {
-            "generated_at": None,
-            "models": [],
-            "note": "No evaluation metrics generated yet. Run python -m ml.evaluation.run_full_benchmark.",
+            "evaluation_ready": len(loaded_models) > 0,
+            "generated_at": latest_ts,
+            "models": loaded_models,
+            "message": (
+                f"Loaded real evaluation metrics for {len(loaded_models)} trained model(s)."
+                if loaded_models
+                else "No trained model evaluation reports found yet. Once Aymane trains the models and runs evaluate.py, real test-set metrics will appear here automatically."
+            ),
         }
 
 
 detection_service = DetectionService()
 
+__all__ = ["DetectionService", "ModelNotTrainedError", "detection_service"]

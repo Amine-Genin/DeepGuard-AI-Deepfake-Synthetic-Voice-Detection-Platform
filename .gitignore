@@ -12,7 +12,7 @@ env/
 dist/
 build/
 
-# Database & Local Storage
+# Database & Local Ephemeral Storage
 *.db
 *.sqlite
 *.sqlite3
@@ -20,19 +20,22 @@ backend/deepguard.db
 backend/temp_uploads/
 temp_uploads/
 
-# Machine Learning Datasets & Large Weights
+# Machine Learning Datasets & Large Trained Checkpoints (Do not commit to Git)
 datasets/raw/
 datasets/processed/
 datasets/FaceForensics/
 datasets/DFDC/
 datasets/ASVspoof/
+models/**/*.pth
+models/**/*.pt
+*.pth
+*.pt
 *.mp4
 *.avi
 *.mov
 *.wav
 *.mp3
 *.flac
-!datasets/samples/**
 
 # Node / Frontend
 node_modules/
@@ -47,4 +50,3 @@ frontend/.vite/
 .vscode/
 .idea/
 *.log
-

@@ -1,0 +1,23 @@
+modality: image
+model_name: DeepGuard-Image-Classifier
+architecture: efficientnet_b0
+supported_architectures:
+  - efficientnet_b0
+  - resnet50
+version: "1.0.0"
+checkpoint_filename: best_model.pth
+expected_checkpoint_path: models/image/best_model.pth
+evaluation_metrics_path: models/image/evaluation_metrics.json
+input_size: 224
+forensic_feature_dim: 8
+uncertainty_threshold_low: 38.0
+uncertainty_threshold_high: 62.0
+training:
+  dataset_dir: datasets/processed/image
+  epochs: 15
+  batch_size: 16
+  learning_rate: 0.0005
+  weight_decay: 0.0001
+  seed: 42
+  pretrained_backbone: true
+

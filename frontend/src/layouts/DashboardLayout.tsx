@@ -3,9 +3,12 @@ import { NavLink, Outlet } from "react-router-dom";
 import {
   Activity,
   BarChart3,
+  Cpu,
+  FileAudio,
+  FileImage,
+  FileVideo,
   History,
   LayoutDashboard,
-  ScanFace,
   Settings,
   Shield,
   Terminal,
@@ -13,10 +16,13 @@ import {
 
 const navItems = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
-  { to: "/detect", label: "Detection Center", icon: ScanFace },
+  { to: "/detect/image", label: "Image Detection", icon: FileImage },
+  { to: "/detect/video", label: "Video Detection", icon: FileVideo },
+  { to: "/detect/audio", label: "Audio Detection", icon: FileAudio },
   { to: "/history", label: "Analysis History", icon: History },
   { to: "/evaluation", label: "Model Evaluation", icon: BarChart3 },
-  { to: "/settings", label: "Settings & System", icon: Settings },
+  { to: "/models-status", label: "Model Status", icon: Cpu },
+  { to: "/settings", label: "Settings", icon: Settings },
 ];
 
 export const DashboardLayout: React.FC = () => {
@@ -42,7 +48,7 @@ export const DashboardLayout: React.FC = () => {
           </div>
 
           {/* Navigation */}
-          <nav className="p-4 space-y-1.5">
+          <nav className="p-4 space-y-1">
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -73,7 +79,7 @@ export const DashboardLayout: React.FC = () => {
               <Terminal className="w-3.5 h-3.5" /> M2I — CEH Group 9
             </span>
             <span className="flex items-center gap-1 text-emerald-400">
-              <Activity className="w-3 h-3" /> Online
+              <Activity className="w-3 h-3" /> Ready
             </span>
           </div>
           <div className="text-xs text-slate-300 font-medium">
@@ -94,4 +100,3 @@ export const DashboardLayout: React.FC = () => {
     </div>
   );
 };
-

@@ -64,10 +64,10 @@ export const DashboardPage: React.FC = () => {
       const realWav = createSampleWavFile(false);
       const fakeWav = createSampleWavFile(true);
 
-      await apiService.analyzeMedia("image", realImg);
-      await apiService.analyzeMedia("image", fakeImg);
-      await apiService.analyzeMedia("audio", realWav);
-      await apiService.analyzeMedia("audio", fakeWav);
+      await apiService.analyzeMedia("image", realImg, { mock: true });
+      await apiService.analyzeMedia("image", fakeImg, { mock: true });
+      await apiService.analyzeMedia("audio", realWav, { mock: true });
+      await apiService.analyzeMedia("audio", fakeWav, { mock: true });
       await fetchStats();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to run sample verification suite");
@@ -308,8 +308,17 @@ export const DashboardPage: React.FC = () => {
                 </div>
               ))
             ) : (
-              <div className="text-xs text-slate-400 py-8 text-center">
-                Loading model evaluation telemetry...
+              <div className="p-6 rounded-xl bg-slate-900/80 border border-slate-800 text-center space-y-2">
+                <p className="text-xs text-slate-300 font-medium">
+                  Models are awaiting training &amp; evaluation by Aymane Bensaadoun.
+                </p>
+                <p className="text-[11px] text-slate-400">
+                  No fabricated metrics are displayed. Check{" "}
+                  <Link to="/models-status" className="text-cyan-400 underline">
+                    Model Status
+                  </Link>{" "}
+                  for checkpoint readiness.
+                </p>
               </div>
             )}
           </div>

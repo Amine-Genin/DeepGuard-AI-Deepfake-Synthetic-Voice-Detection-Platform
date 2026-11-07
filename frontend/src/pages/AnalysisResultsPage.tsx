@@ -115,9 +115,9 @@ export const AnalysisResultsPage: React.FC = () => {
       <div className="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center gap-3 text-xs text-slate-300">
         <Info className="w-4 h-4 text-cyan-400 shrink-0" />
         <span>{analysis.probabilistic_disclaimer}</span>
-        {analysis.inference_mode === "mock_ui_test" && (
-          <span className="ml-auto px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono text-[10px]">
-            MOCK UI TEST MODE
+        {(analysis.inference_mode === "development_simulated" || analysis.details.is_simulated) && (
+          <span className="ml-auto px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono text-[10px]">
+            SIMULATED (DEV MODE)
           </span>
         )}
       </div>

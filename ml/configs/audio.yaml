@@ -1,0 +1,25 @@
+modality: audio
+model_name: DeepGuard-Audio-Spoof-Classifier
+architecture: speccnn_2d
+version: "1.0.0"
+output_dir: models/audio
+checkpoint_path: models/audio/best_model.pth
+evaluation_output_path: models/audio/evaluation_metrics.json
+dataset_dir: datasets/processed/audio
+sample_rate: 16000
+duration_sec: 4.0
+n_mels: 64
+n_mfcc: 20
+n_fft: 1024
+hop_length: 256
+acoustic_feature_dim: 10
+uncertainty_threshold_low: 38.0
+uncertainty_threshold_high: 62.0
+training:
+  epochs: 15
+  batch_size: 16
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  seed: 42
+  device: auto
+

@@ -22,7 +22,7 @@ from backend.app.schemas.api_schemas import (
     PaginatedAnalysesResponse,
     SettingsConfigPayload,
 )
-from backend.app.services.detection_service import detection_service
+from backend.app.services.detection_service import ModelNotTrainedError, detection_service
 
 
 router = APIRouter(prefix="/api/v1")
@@ -53,7 +53,7 @@ def _record_to_response(record: AnalysisRecord) -> AnalysisResponse:
 async def detect_deepfake_image(
     file: UploadFile = File(...),
     model: Optional[Literal["efficientnet_b0", "resnet50"]] = Query(default=None),
-    mock: bool = Query(default=False, description="Run in explicit mock mode for UI testing"),
+    mock: bool = Query(default=False, description="Run in Development Mode (simulated inference for UI testing)"),
     db: Session = Depends(get_db),
 ) -> AnalysisResponse:
     """Validate and analyze an uploaded image for deepfake facial manipulation."""
@@ -70,6 +70,11 @@ async def detect_deepfake_image(
                 model_override=model,
                 use_mock=mock,
             )
+    except ModelNotTrainedError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     except Exception as exc:
@@ -120,7 +125,7 @@ async def detect_deepfake_image(
 async def detect_deepfake_video(
     file: UploadFile = File(...),
     model: Optional[Literal["efficientnet_b0", "resnet50"]] = Query(default=None),
-    mock: bool = Query(default=False, description="Run in explicit mock mode for UI testing"),
+    mock: bool = Query(default=False, description="Run in Development Mode (simulated inference for UI testing)"),
     db: Session = Depends(get_db),
 ) -> AnalysisResponse:
     """Validate and analyze an uploaded video (MP4, AVI, MOV) across sampled frames."""
@@ -137,6 +142,11 @@ async def detect_deepfake_video(
                 model_override=model,
                 use_mock=mock,
             )
+    except ModelNotTrainedError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     except Exception as exc:
@@ -187,7 +197,7 @@ async def detect_deepfake_video(
 async def detect_synthetic_audio(
     file: UploadFile = File(...),
     model: Optional[Literal["speccnn_2d", "audioresnet_1d"]] = Query(default=None),
-    mock: bool = Query(default=False, description="Run in explicit mock mode for UI testing"),
+    mock: bool = Query(default=False, description="Run in Development Mode (simulated inference for UI testing)"),
     db: Session = Depends(get_db),
 ) -> AnalysisResponse:
     """Validate and analyze an uploaded audio recording (WAV, MP3, FLAC, OGG) for synthetic voice spoofing."""
@@ -204,6 +214,11 @@ async def detect_synthetic_audio(
                 model_override=model,
                 use_mock=mock,
             )
+    except ModelNotTrainedError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     except Exception as exc:
@@ -248,6 +263,19 @@ async def detect_synthetic_audio(
     db.commit()
     db.refresh(record)
     return _record_to_response(record)
+
+
+@router.get("/models/status")
+@router.get("/models")
+def get_models_status(db: Session = Depends(get_db)) -> Dict[str, Any]:
+    """Return training status, checkpoint availability, model versions, and inference readiness."""
+    return detection_service.get_models_status(db)
+
+
+@router.get("/models/evaluation")
+def get_models_evaluation() -> Dict[str, Any]:
+    """Return real test-set evaluation metrics when evaluated checkpoints exist."""
+    return detection_service.get_evaluation_metrics()
 
 
 @router.get("/analyses", response_model=PaginatedAnalysesResponse)
@@ -342,10 +370,7 @@ def delete_analysis_record(analysis_id: str, db: Session = Depends(get_db)) -> D
 
 @router.get("/dashboard/stats", response_model=DashboardStatsResponse)
 def get_dashboard_stats(db: Session = Depends(get_db)) -> DashboardStatsResponse:
-    """
-    Calculate real-time dashboard statistics exclusively from actual database records
-    and actual model evaluation results.
-    """
+    """Calculate real-time dashboard statistics from actual database records."""
     total = db.query(func.count(AnalysisRecord.id)).scalar() or 0
     real_count = (
         db.query(func.count(AnalysisRecord.id))
@@ -439,21 +464,6 @@ def get_dashboard_stats(db: Session = Depends(get_db)) -> DashboardStatsResponse
     )
 
 
-@router.get("/models")
-def get_models(db: Session = Depends(get_db)) -> Dict[str, Any]:
-    """Return all registered visual and audio detection models and their checkpoint status."""
-    return {
-        "models": detection_service.get_registered_models(db),
-        "active_settings": detection_service.get_runtime_settings(db),
-    }
-
-
-@router.get("/models/evaluation")
-def get_models_evaluation() -> Dict[str, Any]:
-    """Return real test-set evaluation metrics across all trained models."""
-    return detection_service.get_evaluation_metrics()
-
-
 @router.get("/settings")
 def get_settings(db: Session = Depends(get_db)) -> Dict[str, Any]:
     """Retrieve current model and threshold settings plus system hardware telemetry."""
@@ -470,16 +480,16 @@ def get_settings(db: Session = Depends(get_db)) -> Dict[str, Any]:
             "compute_device": (
                 torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU (x86_64 Optimized)"
             ),
-            "max_image_size_mb": settings.MAX_IMAGE_SIZE_MB,
-            "max_video_size_mb": settings.MAX_VIDEO_SIZE_MB,
-            "max_audio_size_mb": settings.MAX_AUDIO_SIZE_MB,
+            "image_checkpoint": settings.IMAGE_CHECKPOINT_PATH,
+            "video_checkpoint": settings.VIDEO_CHECKPOINT_PATH,
+            "audio_checkpoint": settings.AUDIO_CHECKPOINT_PATH,
         },
     }
 
 
 @router.put("/settings")
 def update_settings(payload: SettingsConfigPayload, db: Session = Depends(get_db)) -> Dict[str, Any]:
-    """Update active model architectures and uncertainty thresholds."""
+    """Update active model architectures, uncertainty thresholds, and Development Mode toggle."""
     if payload.uncertainty_threshold_low >= payload.uncertainty_threshold_high:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -492,16 +502,13 @@ def update_settings(payload: SettingsConfigPayload, db: Session = Depends(get_db
 @router.get("/health")
 def health_check(db: Session = Depends(get_db)) -> Dict[str, Any]:
     """System health check endpoint."""
-    models_list = detection_service.get_registered_models(db)
+    status_info = detection_service.get_models_status(db)
     return {
         "status": "healthy",
         "service": settings.APP_NAME,
         "version": settings.APP_VERSION,
-        "device": "cuda" if torch.cuda.is_available() else "cpu",
-        "checkpoints_ready": all(m["checkpoint_available"] for m in models_list),
-        "models": [
-            {"model_id": m["model_id"], "checkpoint_available": m["checkpoint_available"]}
-            for m in models_list
-        ],
+        "operating_mode": status_info["operating_mode"],
+        "device": status_info["device_available"],
+        "all_checkpoints_ready": status_info["all_checkpoints_ready"],
+        "models": status_info["models"],
     }
-

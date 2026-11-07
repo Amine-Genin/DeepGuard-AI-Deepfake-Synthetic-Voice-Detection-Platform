@@ -20,7 +20,7 @@ class DeepfakeEfficientNetB0(nn.Module):
     (ELA mean/std, high-frequency DCT ratio, Laplacian boundary ratio, color channel correlation, etc.).
     """
 
-    def __init__(self, pretrained: bool = False, forensic_dim: int = FORENSIC_FEATURE_DIM, dropout: float = 0.3):
+    def __init__(self, pretrained: bool = False, forensic_dim: int = FORENSIC_FEATURE_DIM, dropout: float = 0.2):
         super().__init__()
         weights = models.EfficientNet_B0_Weights.DEFAULT if pretrained else None
         backbone = models.efficientnet_b0(weights=weights)
@@ -28,9 +28,15 @@ class DeepfakeEfficientNetB0(nn.Module):
         backbone.classifier = nn.Identity()
         self.backbone = backbone
 
+        self.visual_proj = nn.Sequential(
+            nn.LayerNorm(in_features),
+            nn.Linear(in_features, 32),
+            nn.SiLU(),
+        )
+
         self.forensic_branch = nn.Sequential(
+            nn.LayerNorm(forensic_dim),
             nn.Linear(forensic_dim, 32),
-            nn.BatchNorm1d(32),
             nn.SiLU(),
             nn.Linear(32, 32),
             nn.SiLU(),
@@ -38,15 +44,14 @@ class DeepfakeEfficientNetB0(nn.Module):
 
         self.classifier = nn.Sequential(
             nn.Dropout(p=dropout),
-            nn.Linear(in_features + 32, 128),
-            nn.BatchNorm1d(128),
+            nn.Linear(64, 32),
+            nn.LayerNorm(32),
             nn.SiLU(),
-            nn.Dropout(p=dropout * 0.5),
-            nn.Linear(128, 1),
+            nn.Linear(32, 1),
         )
 
     def forward(self, image_tensor: torch.Tensor, forensic_features: Optional[torch.Tensor] = None) -> torch.Tensor:
-        visual_feat = self.backbone(image_tensor)
+        visual_feat = self.visual_proj(self.backbone(image_tensor))
         if forensic_features is None:
             forensic_features = torch.zeros(
                 (image_tensor.size(0), FORENSIC_FEATURE_DIM),
@@ -64,7 +69,7 @@ class DeepfakeResNet50(nn.Module):
     ResNet50 backbone fused with an 8-dimensional forensic signal branch.
     """
 
-    def __init__(self, pretrained: bool = False, forensic_dim: int = FORENSIC_FEATURE_DIM, dropout: float = 0.3):
+    def __init__(self, pretrained: bool = False, forensic_dim: int = FORENSIC_FEATURE_DIM, dropout: float = 0.2):
         super().__init__()
         weights = models.ResNet50_Weights.DEFAULT if pretrained else None
         backbone = models.resnet50(weights=weights)
@@ -72,25 +77,30 @@ class DeepfakeResNet50(nn.Module):
         backbone.fc = nn.Identity()
         self.backbone = backbone
 
+        self.visual_proj = nn.Sequential(
+            nn.LayerNorm(in_features),
+            nn.Linear(in_features, 32),
+            nn.SiLU(),
+        )
+
         self.forensic_branch = nn.Sequential(
+            nn.LayerNorm(forensic_dim),
             nn.Linear(forensic_dim, 32),
-            nn.BatchNorm1d(32),
-            nn.ReLU(),
+            nn.SiLU(),
             nn.Linear(32, 32),
-            nn.ReLU(),
+            nn.SiLU(),
         )
 
         self.classifier = nn.Sequential(
             nn.Dropout(p=dropout),
-            nn.Linear(in_features + 32, 128),
-            nn.BatchNorm1d(128),
-            nn.ReLU(),
-            nn.Dropout(p=dropout * 0.5),
-            nn.Linear(128, 1),
+            nn.Linear(64, 32),
+            nn.LayerNorm(32),
+            nn.SiLU(),
+            nn.Linear(32, 1),
         )
 
     def forward(self, image_tensor: torch.Tensor, forensic_features: Optional[torch.Tensor] = None) -> torch.Tensor:
-        visual_feat = self.backbone(image_tensor)
+        visual_feat = self.visual_proj(self.backbone(image_tensor))
         if forensic_features is None:
             forensic_features = torch.zeros(
                 (image_tensor.size(0), FORENSIC_FEATURE_DIM),
