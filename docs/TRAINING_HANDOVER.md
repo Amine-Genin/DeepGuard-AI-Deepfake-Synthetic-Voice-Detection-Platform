@@ -65,13 +65,39 @@ Do **not** commit raw datasets to Git. Place downloaded datasets in `datasets/ra
 
 ## 5. Dataset Preparation Commands
 
-Run `scripts/prepare_datasets.py` from PowerShell (set `PYTHONPATH=.` so internal imports resolve cleanly):
+### Image dataset: Kaggle 140k Real and Fake Faces
+
+The image model can use [xhlulu/140k-real-and-fake-faces](https://www.kaggle.com/datasets/xhlulu/140k-real-and-fake-faces), described as 70k real Flickr faces and 70k GAN-generated faces. It is an image-only dataset; it does not train the video or audio models.
+
+Install the KaggleHub downloader once if it is not already installed:
+
+```powershell
+python -m pip install kagglehub
+```
+
+From the repository root, download and import the dataset:
 
 ```powershell
 $env:PYTHONPATH = "."
+python scripts/prepare_kaggle_faces.py
+```
 
-# Prepare Image dataset splits (datasets/processed/image/{train,val,test}/{real,fake})
-python scripts/prepare_datasets.py --modality image
+The script downloads the dataset with KaggleHub, finds its `train`/`valid`/`test` folders, validates and copies supported images into `datasets/processed/image/{train,val,test}/{real,fake}`. Kaggle account access may be required. The import refuses to overwrite an existing output directory. It records counts and source split names in `datasets/processed/image/dataset_stats.json`.
+
+For a small pipeline smoke test, import a limited sample to a separate directory:
+
+```powershell
+python scripts/prepare_kaggle_faces.py --limit-per-class 50 --output datasets/processed/image-smoke
+```
+
+Create a copy of `ml/configs/image.yaml` named `ml/configs/image-smoke.yaml`, set `dataset_dir` to `datasets/processed/image-smoke`, set `output_dir` and `checkpoint_path` to a separate smoke-test location, and reduce `training.epochs` to `1`. Use this only to verify that training runs; its metrics are not meaningful. For the full dataset, run the script without `--limit-per-class` and use the normal image config.
+
+The source does not provide identity IDs, so identity-disjointness cannot be verified. Keep the published splits intact, do not mix the synthetic calibration images into these folders, and check the dataset license and Kaggle terms before redistribution.
+
+Use the generic preparation script only for modalities that do not already have a prepared dataset:
+
+```powershell
+$env:PYTHONPATH = "."
 
 # Prepare Video dataset splits (datasets/processed/video/{train,val,test}/{real,fake})
 python scripts/prepare_datasets.py --modality video
@@ -81,7 +107,7 @@ python scripts/prepare_datasets.py --modality audio
 ```
 
 - If raw videos exist in `datasets/raw/{image|video}/{real,fake}/`, the script extracts frames with OpenCV, crops faces via Haar cascades, and splits them by `identity_id` (70% train, 15% val, 15% test) with zero identity leakage.
-- If `datasets/raw/` is empty, the script generates a small calibration split so you can smoke-test the training pipeline immediately before running on large datasets.
+- If `datasets/raw/` is empty, the script generates a small calibration split for that modality. Existing processed data is left unchanged to prevent accidental mixing of datasets.
 
 ---
 
@@ -91,6 +117,8 @@ python scripts/prepare_datasets.py --modality audio
 $env:PYTHONPATH = "."
 python ml/image/train.py --config ml/configs/image.yaml
 ```
+
+Start with a small subset or fewer epochs to confirm the full pipeline before training on all 140k images. The image loader bounds its in-memory preprocessing cache, but a full run can still take a long time and requires substantial disk space.
 
 ---
 

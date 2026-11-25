@@ -8,9 +8,15 @@ Usage:
 
 import argparse
 import json
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 import numpy as np
 from sklearn.metrics import (
     accuracy_score,
@@ -29,18 +35,33 @@ from ml.audio.model import validate_and_load_audio_checkpoint
 
 
 def evaluate_audio_checkpoint(
-    checkpoint_path: Path,
+    checkpoint_path: Path = Path("models/audio/best_model.pth"),
     data_dir: Path = Path("datasets/processed/audio"),
     output_path: Path = Path("models/audio/evaluation_metrics.json"),
     batch_size: int = 16,
+    split: str = "test",
 ) -> Dict[str, Any]:
+    checkpoint_path = Path(checkpoint_path)
+    if not checkpoint_path.is_absolute():
+        checkpoint_path = ROOT / checkpoint_path
+
+    data_dir = Path(data_dir)
+    if not data_dir.is_absolute():
+        data_dir = ROOT / data_dir
+
+    output_path = Path(output_path)
+    if not output_path.is_absolute():
+        output_path = ROOT / output_path
+
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model, ckpt = validate_and_load_audio_checkpoint(checkpoint_path, device=device)
     arch = str(ckpt.get("architecture", "speccnn_2d"))
+    model.eval()
 
-    test_dataset = ASVspoofAudioDataset(data_dir / "test")
+    target_dir = data_dir / split if (data_dir / split).exists() else data_dir
+    test_dataset = ASVspoofAudioDataset(target_dir)
     if len(test_dataset) == 0:
-        raise RuntimeError(f"Audio test split at '{data_dir / 'test'}' is empty.")
+        raise RuntimeError(f"Audio split at '{target_dir}' is empty.")
 
     test_loader = DataLoader(test_dataset, batch_size=batch_size, shuffle=False)
     all_probs, all_labels = [], []
@@ -98,6 +119,14 @@ if __name__ == "__main__":
     parser.add_argument("--checkpoint", type=Path, default=Path("models/audio/best_model.pth"))
     parser.add_argument("--data-dir", type=Path, default=Path("datasets/processed/audio"))
     parser.add_argument("--output", type=Path, default=Path("models/audio/evaluation_metrics.json"))
+    parser.add_argument("--split", type=str, default="test", choices=["test", "val", "train"], help="Split directory to evaluate")
+    parser.add_argument("--batch-size", type=int, default=16)
     args = parser.parse_args()
-    report = evaluate_audio_checkpoint(args.checkpoint, args.data_dir, args.output)
+    report = evaluate_audio_checkpoint(
+        checkpoint_path=args.checkpoint,
+        data_dir=args.data_dir,
+        output_path=args.output,
+        batch_size=args.batch_size,
+        split=args.split,
+    )
     print(json.dumps(report, indent=2))

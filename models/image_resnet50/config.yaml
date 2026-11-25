@@ -1,0 +1,20 @@
+modality: image
+model_name: DeepGuard-Image-Classifier
+architecture: resnet50
+version: 1.0.0
+output_dir: models/image_resnet50
+checkpoint_path: models/image_resnet50/best_model.pth
+evaluation_output_path: models/image/evaluation_metrics.json
+dataset_dir: datasets/processed/image
+input_size: 224
+forensic_feature_dim: 8
+uncertainty_threshold_low: 38.0
+uncertainty_threshold_high: 62.0
+training:
+  epochs: 15
+  batch_size: 16
+  learning_rate: 0.0005
+  weight_decay: 0.0001
+  seed: 42
+  pretrained_backbone: true
+  device: auto

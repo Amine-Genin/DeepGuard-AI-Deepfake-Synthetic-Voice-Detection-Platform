@@ -1,0 +1,60 @@
+{
+  "modality": "image",
+  "architecture": "efficientnet_b0",
+  "checkpoint_path": "models\\image\\best_model.pth",
+  "best_val_loss": 0.0572,
+  "best_val_acc": 0.9817,
+  "training_duration_sec": 435.27,
+  "device": "cuda",
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.358,
+      "train_acc": 0.857,
+      "val_loss": 0.1879,
+      "val_acc": 0.9357
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.1725,
+      "train_acc": 0.9423,
+      "val_loss": 0.129,
+      "val_acc": 0.958
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.1144,
+      "train_acc": 0.9601,
+      "val_loss": 0.0628,
+      "val_acc": 0.9803
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.0773,
+      "train_acc": 0.9732,
+      "val_loss": 0.0572,
+      "val_acc": 0.9817
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.0563,
+      "train_acc": 0.9799,
+      "val_loss": 0.0661,
+      "val_acc": 0.9777
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.0451,
+      "train_acc": 0.9859,
+      "val_loss": 0.0732,
+      "val_acc": 0.9753
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.0296,
+      "train_acc": 0.9911,
+      "val_loss": 0.0786,
+      "val_acc": 0.979
+    }
+  ]
+}

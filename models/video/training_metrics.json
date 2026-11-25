@@ -1,0 +1,53 @@
+{
+  "modality": "video",
+  "architecture": "efficientnet_b0",
+  "checkpoint_path": "models\\video\\best_model.pth",
+  "best_val_loss": 0.5775,
+  "best_val_acc": 0.787,
+  "training_duration_sec": 381.79,
+  "device": "cuda",
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.479,
+      "train_acc": 0.7745,
+      "val_loss": 0.6131,
+      "val_acc": 0.6897
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.2953,
+      "train_acc": 0.8829,
+      "val_loss": 0.6596,
+      "val_acc": 0.7315
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.205,
+      "train_acc": 0.9262,
+      "val_loss": 0.5775,
+      "val_acc": 0.787
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.1306,
+      "train_acc": 0.9539,
+      "val_loss": 0.5911,
+      "val_acc": 0.7965
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.1013,
+      "train_acc": 0.9661,
+      "val_loss": 0.58,
+      "val_acc": 0.8079
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.0722,
+      "train_acc": 0.9774,
+      "val_loss": 0.647,
+      "val_acc": 0.7995
+    }
+  ]
+}

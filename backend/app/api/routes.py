@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 import platform
 from typing import Any, Dict, Literal, Optional
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
 from sqlalchemy import asc, desc, func
 from sqlalchemy.orm import Session
 import torch
@@ -273,8 +273,11 @@ def get_models_status(db: Session = Depends(get_db)) -> Dict[str, Any]:
 
 
 @router.get("/models/evaluation")
-def get_models_evaluation() -> Dict[str, Any]:
+def get_models_evaluation(response: Response) -> Dict[str, Any]:
     """Return real test-set evaluation metrics when evaluated checkpoints exist."""
+    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Expires"] = "0"
     return detection_service.get_evaluation_metrics()
 
 
@@ -369,8 +372,11 @@ def delete_analysis_record(analysis_id: str, db: Session = Depends(get_db)) -> D
 
 
 @router.get("/dashboard/stats", response_model=DashboardStatsResponse)
-def get_dashboard_stats(db: Session = Depends(get_db)) -> DashboardStatsResponse:
+def get_dashboard_stats(response: Response, db: Session = Depends(get_db)) -> DashboardStatsResponse:
     """Calculate real-time dashboard statistics from actual database records."""
+    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Expires"] = "0"
     total = db.query(func.count(AnalysisRecord.id)).scalar() or 0
     real_count = (
         db.query(func.count(AnalysisRecord.id))

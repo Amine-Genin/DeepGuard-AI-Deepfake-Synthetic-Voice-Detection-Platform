@@ -119,6 +119,9 @@ def validate_dataset_labels(modality_dir: Path) -> Dict[str, Any]:
             label_dir = split_path / label
             files = list(label_dir.glob("*.*")) if label_dir.exists() else []
             split_counts[label] = len(files)
+            if not files:
+                report["valid"] = False
+                report["errors"].append(f"No files found for {label} in {split_path.as_posix()}")
         report["splits"][split] = split_counts
     return report
 
@@ -164,6 +167,12 @@ def prepare_modality_dataset(modality: str, root_dir: Path = Path(".")) -> Dict[
     """
     processed_dir = root_dir / "datasets" / "processed" / modality
     raw_dir = root_dir / "datasets" / "raw" / modality
+
+    if processed_dir.exists() and any(processed_dir.iterdir()):
+        stats = validate_dataset_labels(processed_dir)
+        stats["modality"] = modality
+        stats["source"] = f"Existing processed data in {processed_dir.as_posix()}; left unchanged"
+        return stats
 
     # Check if raw videos exist for extraction
     if modality in ("image", "video") and raw_dir.exists():

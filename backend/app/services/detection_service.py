@@ -82,6 +82,12 @@ class DetectionService:
         cfg = self.get_runtime_settings(db)
         if model_override:
             self.image_detector.architecture = model_override
+            if model_override == "resnet50":
+                resnet_ckpt = PROJECT_ROOT / "models" / "image_resnet50" / "best_model.pth"
+                if resnet_ckpt.exists():
+                    self.image_detector.checkpoint_path = resnet_ckpt
+            elif model_override == "efficientnet_b0":
+                self.image_detector.checkpoint_path = Path(settings.IMAGE_CHECKPOINT_PATH)
         allow_dev = use_mock or bool(cfg.get("allow_mock_inference", False))
         return self.image_detector.predict_file(
             image_path=image_path,
@@ -153,11 +159,28 @@ class DetectionService:
         Load evaluation metrics strictly from actual evaluation output files produced by
         `ml/{image,video,audio}/evaluate.py`. Never fabricates or shows fake metrics.
         """
-        eval_files = [
-            PROJECT_ROOT / "models" / "image" / "evaluation_metrics.json",
-            PROJECT_ROOT / "models" / "video" / "evaluation_metrics.json",
-            PROJECT_ROOT / "models" / "audio" / "evaluation_metrics.json",
+        # Primary model directories in logical order
+        eval_dirs = [
+            PROJECT_ROOT / "models" / "image",
+            PROJECT_ROOT / "models" / "image_resnet50",
+            PROJECT_ROOT / "models" / "video",
+            PROJECT_ROOT / "models" / "audio",
         ]
+
+        # Dynamically discover any other evaluated model subdirectories inside models/
+        models_root = PROJECT_ROOT / "models"
+        if models_root.exists():
+            for child in sorted(models_root.iterdir()):
+                if (
+                    child.is_dir()
+                    and child not in eval_dirs
+                    and not child.name.endswith("_run1")
+                    and not child.name.startswith(".")
+                    and not child.name.startswith("audio_")
+                ):
+                    eval_dirs.append(child)
+
+        eval_files = [d / "evaluation_metrics.json" for d in eval_dirs]
         loaded_models: List[Dict[str, Any]] = []
         latest_ts: Optional[str] = None
 
@@ -167,7 +190,9 @@ class DetectionService:
                     data = json.loads(path.read_text(encoding="utf-8"))
                     loaded_models.append(data)
                     if data.get("evaluated_at"):
-                        latest_ts = str(data["evaluated_at"])
+                        ts = str(data["evaluated_at"])
+                        if latest_ts is None or ts > latest_ts:
+                            latest_ts = ts
                 except Exception:
                     pass
 

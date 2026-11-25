@@ -35,3 +35,9 @@ python -m scripts.prepare_datasets
 - **Identity-Disjoint Splitting (`split_by_identity`):** All samples belonging to a given `identity_id` / speaker are assigned exclusively to one split (`70% train`, `15% val`, `15% test`), preventing identity or source-video data leakage.
 - **Plugging in Full External Datasets:** Place extracted FaceForensics++ / DFDC frames or ASVspoof WAV files into `datasets/processed/{image|audio}/{train,val,test}/{real,fake}/` and run `python -m ml.evaluation.run_full_benchmark`.
 
+## 3. Kaggle 140k Real and Fake Faces (Image Model)
+
+To download and import [xhlulu/140k-real-and-fake-faces](https://www.kaggle.com/datasets/xhlulu/140k-real-and-fake-faces), install `kagglehub` and run `python scripts/prepare_kaggle_faces.py` from the repository root. The importer keeps the dataset's train/validation/test split, copies supported image files to `processed/image/`, and writes a count manifest. It refuses to overwrite an existing output directory.
+
+This dataset is for image classification only. The Kaggle source does not provide identity IDs, so identity leakage across its published splits cannot be independently ruled out. Check Kaggle's license and terms before sharing or redistributing the downloaded data. Raw and processed datasets should remain out of Git.
+

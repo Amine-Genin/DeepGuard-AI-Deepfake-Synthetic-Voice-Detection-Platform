@@ -1,17 +1,44 @@
 """
-Evaluation Script for Image Deepfake Detection on Held-Out Test Set.
-Prepared for execution by Aymane Bensaadoun after training.
+Évaluation rapide du modèle image sur le jeu de test.
 
-Usage:
+Usage :
   python ml/image/evaluate.py --checkpoint models/image/best_model.pth
+Test rapide (sous-ensemble) :
+  python ml/image/evaluate.py --checkpoint models/image/best_model.pth --max-samples 2000 --output models/image/eval_quick.json
 """
-
 import argparse
 import json
+import random
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, Optional
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import cv2
+
+cv2.setNumThreads(0)
+
+# Charge chaque détecteur de visages une seule fois par processus
+_ORIG_CASCADE = cv2.CascadeClassifier
+_CASCADE_CACHE: Dict[str, Any] = {}
+
+
+def _cached_cascade(*args, **kwargs):
+    if len(args) == 1 and not kwargs and isinstance(args[0], str):
+        if args[0] not in _CASCADE_CACHE:
+            _CASCADE_CACHE[args[0]] = _ORIG_CASCADE(args[0])
+        return _CASCADE_CACHE[args[0]]
+    return _ORIG_CASCADE(*args, **kwargs)
+
+
+cv2.CascadeClassifier = _cached_cascade
+
 import numpy as np
+import torch
 from sklearn.metrics import (
     accuracy_score,
     confusion_matrix,
@@ -21,8 +48,8 @@ from sklearn.metrics import (
     roc_auc_score,
     roc_curve,
 )
-import torch
-from torch.utils.data import DataLoader
+from torch.utils.data import DataLoader, Subset
+from tqdm import tqdm
 
 from ml.image.dataset import DeepfakeImageDataset
 from ml.image.model import validate_and_load_visual_checkpoint
@@ -32,25 +59,46 @@ def evaluate_visual_checkpoint(
     checkpoint_path: Path,
     data_dir: Path = Path("datasets/processed/image"),
     output_path: Path = Path("models/image/evaluation_metrics.json"),
-    batch_size: int = 16,
+    batch_size: int = 32,
+    workers: int = 6,
+    max_samples: Optional[int] = None,
 ) -> Dict[str, Any]:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    use_amp = device.type == "cuda"
     model, ckpt = validate_and_load_visual_checkpoint(checkpoint_path, device=device)
+    model.eval()
     arch = str(ckpt.get("architecture", "efficientnet_b0"))
 
-    test_dataset = DeepfakeImageDataset(data_dir / "test", train=False)
+    test_dataset = DeepfakeImageDataset(Path(data_dir) / "test", train=False)
     if len(test_dataset) == 0:
-        raise RuntimeError(f"Test dataset split at '{data_dir / 'test'}' is empty.")
+        raise RuntimeError(f"Test dataset split at '{Path(data_dir) / 'test'}' is empty.")
 
-    test_loader = DataLoader(test_dataset, batch_size=batch_size, shuffle=False)
+    if max_samples and max_samples < len(test_dataset):
+        rng = random.Random(42)
+        test_dataset = Subset(test_dataset, rng.sample(range(len(test_dataset)), max_samples))
+
+    print(f"Appareil : {device} | images de test : {len(test_dataset)} | workers={workers}")
+
+    loader_kw: Dict[str, Any] = dict(
+        batch_size=batch_size,
+        shuffle=False,
+        num_workers=workers,
+        pin_memory=False,
+        persistent_workers=workers > 0,
+    )
+    if workers > 0:
+        loader_kw["prefetch_factor"] = 4
+    test_loader = DataLoader(test_dataset, **loader_kw)
+
     all_probs, all_labels = [], []
-
     with torch.no_grad():
-        for img_t, forensic_t, label_t in test_loader:
-            img_t, forensic_t = img_t.to(device), forensic_t.to(device)
-            logits = model(img_t, forensic_t)
-            probs = torch.sigmoid(logits).cpu().numpy()
-            all_probs.extend(probs.tolist())
+        for img_t, forensic_t, label_t in tqdm(test_loader, desc="Évaluation", dynamic_ncols=True):
+            img_t = img_t.to(device, non_blocking=True)
+            forensic_t = forensic_t.to(device, non_blocking=True)
+            with torch.autocast(device_type=device.type, enabled=use_amp):
+                logits = model(img_t, forensic_t)
+            probs = torch.sigmoid(logits.float()).cpu().numpy()
+            all_probs.extend(np.atleast_1d(probs).tolist())
             all_labels.extend(label_t.numpy().tolist())
 
     y_true = np.array(all_labels, dtype=np.int32)
@@ -88,6 +136,7 @@ def evaluate_visual_checkpoint(
         "roc_curve": roc_points,
     }
 
+    output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
     return metrics
@@ -98,6 +147,12 @@ if __name__ == "__main__":
     parser.add_argument("--checkpoint", type=Path, default=Path("models/image/best_model.pth"))
     parser.add_argument("--data-dir", type=Path, default=Path("datasets/processed/image"))
     parser.add_argument("--output", type=Path, default=Path("models/image/evaluation_metrics.json"))
+    parser.add_argument("--batch-size", type=int, default=32)
+    parser.add_argument("--workers", type=int, default=6)
+    parser.add_argument("--max-samples", type=int, default=None)
     args = parser.parse_args()
-    report = evaluate_visual_checkpoint(args.checkpoint, args.data_dir, args.output)
+    report = evaluate_visual_checkpoint(
+        args.checkpoint, args.data_dir, args.output,
+        batch_size=args.batch_size, workers=args.workers, max_samples=args.max_samples,
+    )
     print(json.dumps(report, indent=2))

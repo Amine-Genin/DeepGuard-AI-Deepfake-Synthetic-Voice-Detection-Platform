@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { Award, BarChart3, CheckCircle, Cpu, Layers, ShieldAlert, Terminal } from "lucide-react";
+import React, { useCallback, useEffect, useState } from "react";
+import { Award, BarChart3, CheckCircle, Cpu, Layers, RefreshCw, ShieldAlert, Terminal } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -17,18 +17,40 @@ export const ModelEvaluationPage: React.FC = () => {
   const [evalData, setEvalData] = useState<EvaluationResponse | null>(null);
   const [selectedModel, setSelectedModel] = useState<ModelEvaluationItem | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [refreshing, setRefreshing] = useState<boolean>(false);
+
+  const fetchMetrics = useCallback(async (preserveModelId?: string) => {
+    try {
+      const res = await apiService.getModelEvaluation();
+      setEvalData(res);
+      if (res.models && res.models.length > 0) {
+        if (preserveModelId) {
+          const matched = res.models.find((m) => m.model_id === preserveModelId);
+          if (matched) {
+            setSelectedModel(matched);
+            return;
+          }
+        }
+        // Auto-select the most recently evaluated model by default
+        const sorted = [...res.models].sort(
+          (a, b) => new Date(b.evaluated_at || 0).getTime() - new Date(a.evaluated_at || 0).getTime()
+        );
+        setSelectedModel(sorted[0]);
+      }
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
 
   useEffect(() => {
-    apiService
-      .getModelEvaluation()
-      .then((res) => {
-        setEvalData(res);
-        if (res.models && res.models.length > 0) {
-          setSelectedModel(res.models[0]);
-        }
-      })
-      .finally(() => setLoading(false));
-  }, []);
+    fetchMetrics();
+  }, [fetchMetrics]);
+
+  const handleRefresh = () => {
+    setRefreshing(true);
+    fetchMetrics(selectedModel?.model_id);
+  };
 
   if (loading) {
     return (
@@ -88,15 +110,33 @@ python ml/audio/evaluate.py --checkpoint models/audio/best_model.pth`}
     "F1-Score": Number((m.f1_score * 100).toFixed(1)),
   }));
 
+  const latestEvaluatedId = models.reduce((latest, current) => {
+    if (!latest) return current.model_id;
+    const latestTime = new Date(models.find((m) => m.model_id === latest)?.evaluated_at || 0).getTime();
+    const currentTime = new Date(current.evaluated_at || 0).getTime();
+    return currentTime > latestTime ? current.model_id : latest;
+  }, "");
+
   return (
     <div className="space-y-8">
-      <div>
-        <h2 className="text-2xl font-bold text-white tracking-tight">
-          Model Evaluation &amp; Experimental Benchmarks
-        </h2>
-        <p className="text-sm text-slate-400 mt-1">
-          Metrics generated directly from the held-out identity-disjoint test set
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold text-white tracking-tight">
+            Model Evaluation &amp; Experimental Benchmarks
+          </h2>
+          <p className="text-sm text-slate-400 mt-1">
+            Metrics generated directly from the held-out identity-disjoint test set
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleRefresh}
+          disabled={refreshing}
+          className="self-start sm:self-auto flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-cyan-400/50 text-xs font-mono text-cyan-300 hover:text-cyan-200 transition-all shadow-sm"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`} />
+          Rafraîchir les métriques
+        </button>
       </div>
 
       <div className="cyber-card rounded-2xl p-6 space-y-4">
@@ -136,9 +176,10 @@ python ml/audio/evaluate.py --checkpoint models/audio/best_model.pth`}
       </div>
 
       {/* Model Selector Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {models.map((m) => {
           const isSelected = selectedModel?.model_id === m.model_id;
+          const isLatest = m.model_id === latestEvaluatedId;
           return (
             <button
               key={m.model_id}
@@ -146,14 +187,21 @@ python ml/audio/evaluate.py --checkpoint models/audio/best_model.pth`}
               onClick={() => setSelectedModel(m)}
               className={`p-4 rounded-xl text-left transition-all border ${
                 isSelected
-                  ? "bg-gradient-to-br from-cyan-500/20 to-violet-500/10 border-cyan-400/50 shadow-lg"
+                  ? "bg-gradient-to-br from-cyan-500/20 to-violet-500/10 border-cyan-400 shadow-lg ring-1 ring-cyan-400/50"
                   : "cyber-card hover:border-slate-700"
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-mono uppercase px-2 py-0.5 rounded bg-slate-800 text-cyan-300">
-                  {m.modality}
-                </span>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-xs font-mono uppercase px-2 py-0.5 rounded bg-slate-800 text-cyan-300">
+                    {m.modality}
+                  </span>
+                  {isLatest && (
+                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                      Récemment évalué
+                    </span>
+                  )}
+                </div>
                 <Cpu className="w-4 h-4 text-violet-400" />
               </div>
               <h4 className="mt-2.5 text-sm font-bold text-white font-mono">{m.model_id}</h4>
@@ -167,6 +215,11 @@ python ml/audio/evaluate.py --checkpoint models/audio/best_model.pth`}
                   <span className="text-cyan-300 font-bold">{(m.f1_score * 100).toFixed(1)}%</span>
                 </div>
               </div>
+              {m.evaluated_at && (
+                <span className="text-[10px] text-slate-400 font-mono block mt-2.5 pt-2 border-t border-slate-800">
+                  Évalué le : {new Date(m.evaluated_at).toLocaleString()}
+                </span>
+              )}
             </button>
           );
         })}

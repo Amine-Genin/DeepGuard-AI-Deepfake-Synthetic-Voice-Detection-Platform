@@ -1,14 +1,11 @@
 modality: video
 model_name: DeepGuard-Video-Temporal-Classifier
 architecture: efficientnet_b0
-supported_architectures:
-  - efficientnet_b0
-  - resnet50
-version: "1.0.0"
-checkpoint_filename: best_model.pth
-expected_checkpoint_path: models/video/best_model.pth
-fallback_image_checkpoint_path: models/image/best_model.pth
-evaluation_metrics_path: models/video/evaluation_metrics.json
+version: 1.0.0
+output_dir: models/video
+checkpoint_path: models/video/best_model.pth
+evaluation_output_path: models/video/evaluation_metrics.json
+dataset_dir: datasets/processed/video
 input_size: 224
 max_frames: 16
 sample_fps: 2.0
@@ -16,11 +13,10 @@ forensic_feature_dim: 8
 uncertainty_threshold_low: 38.0
 uncertainty_threshold_high: 62.0
 training:
-  dataset_dir: datasets/processed/video
   epochs: 12
   batch_size: 8
   learning_rate: 0.0005
   weight_decay: 0.0001
   seed: 42
   pretrained_backbone: true
-
+  device: auto

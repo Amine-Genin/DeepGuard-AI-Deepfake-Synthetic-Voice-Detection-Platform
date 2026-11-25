@@ -5,6 +5,7 @@ for Deepfake Image Detection (FaceForensics++ & DFDC compatible).
 
 import base64
 import io
+from collections import OrderedDict
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 import cv2
@@ -16,6 +17,7 @@ from torchvision import transforms
 
 
 IMAGE_SIZE = 224
+IMAGE_CACHE_SIZE = 128
 
 IMAGENET_MEAN = [0.485, 0.456, 0.406]
 IMAGENET_STD = [0.229, 0.224, 0.225]
@@ -267,7 +269,7 @@ class DeepfakeImageDataset(Dataset):
         self.split_dir = Path(split_dir)
         self.transform = get_image_transforms(train=train)
         self.samples: List[Tuple[Path, int]] = []
-        self._cache: Dict[int, Tuple[Image.Image, torch.Tensor, torch.Tensor]] = {}
+        self._cache: OrderedDict[int, Tuple[Image.Image, torch.Tensor, torch.Tensor]] = OrderedDict()
 
         for label_name, label_idx in [("real", 0), ("fake", 1)]:
             class_dir = self.split_dir / label_name
@@ -280,9 +282,12 @@ class DeepfakeImageDataset(Dataset):
         return len(self.samples)
 
     def __getitem__(self, idx: int) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-        if idx not in self._cache:
+        if idx in self._cache:
+            self._cache.move_to_end(idx)
+        else:
             img_path, label = self.samples[idx]
-            pil_img = Image.open(img_path).convert("RGB")
+            with Image.open(img_path) as source_image:
+                pil_img = source_image.convert("RGB")
             rgb_np = np.array(pil_img)
             face_crop, _ = detect_and_extract_face(rgb_np)
             forensic_vec, _ = extract_visual_forensic_features(face_crop)
@@ -290,6 +295,8 @@ class DeepfakeImageDataset(Dataset):
             forensic_tensor = torch.from_numpy(forensic_vec).float()
             label_tensor = torch.tensor(float(label), dtype=torch.float32)
             self._cache[idx] = (face_pil, forensic_tensor, label_tensor)
+            if len(self._cache) > IMAGE_CACHE_SIZE:
+                self._cache.popitem(last=False)
 
         face_pil, forensic_tensor, label_tensor = self._cache[idx]
         img_tensor = self.transform(face_pil)

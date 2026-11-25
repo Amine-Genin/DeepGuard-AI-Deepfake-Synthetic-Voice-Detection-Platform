@@ -48,7 +48,7 @@ export const apiService = {
   },
 
   async getDashboardStats(): Promise<DashboardStatsResponse> {
-    const res = await fetch(`${API_BASE}/dashboard/stats`);
+    const res = await fetch(`${API_BASE}/dashboard/stats`, { cache: "no-store" });
     return handleResponse<DashboardStatsResponse>(res);
   },
 
@@ -91,7 +91,7 @@ export const apiService = {
   },
 
   async getModelEvaluation(): Promise<EvaluationResponse> {
-    const res = await fetch(`${API_BASE}/models/evaluation`);
+    const res = await fetch(`${API_BASE}/models/evaluation`, { cache: "no-store" });
     return handleResponse<EvaluationResponse>(res);
   },
 
