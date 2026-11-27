@@ -1,0 +1,19 @@
+\babel@toc {french}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Architecture logicielle globale de la plateforme DeepGuard AI (cohérente avec le code du dépôt).}}{10}{figure.caption.8}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Flux de traitement sécurisé d'un fichier média et séparation entre Mode Production et Mode Développement.}}{11}{figure.caption.9}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {9.1}{\ignorespaces Tableau de bord principal de DeepGuard AI (\texttt {http://localhost:5173/}).}}{29}{figure.caption.14}%
+\contentsline {figure}{\numberline {9.2}{\ignorespaces Centre de détection multimodale — onglet Image (\texttt {http://localhost:5173/detect/image}).}}{30}{figure.caption.15}%
+\contentsline {figure}{\numberline {9.3}{\ignorespaces Page d'état des modèles et de disponibilité des checkpoints (\texttt {http://localhost:5173/models-status}).}}{30}{figure.caption.16}%
+\contentsline {figure}{\numberline {9.4}{\ignorespaces Page d'évaluation expérimentale des modèles (\texttt {http://localhost:5173/evaluation}).}}{31}{figure.caption.17}%
+\contentsline {figure}{\numberline {9.5}{\ignorespaces Journal d'audit et historique des analyses (\texttt {http://localhost:5173/history}).}}{31}{figure.caption.18}%
+\contentsline {figure}{\numberline {9.6}{\ignorespaces Paramètres de la plateforme et télémétrie matérielle (\texttt {http://localhost:5173/settings}).}}{32}{figure.caption.19}%
+\addvspace {10\p@ }

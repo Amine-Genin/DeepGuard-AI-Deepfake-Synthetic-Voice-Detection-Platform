@@ -1,0 +1,16 @@
+\babel@toc {french}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces Principaux cas d'utilisation de la plateforme DeepGuard AI.}}{9}{table.caption.7}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {5.1}{\ignorespaces Pile technologique vérifiée dans le dépôt DeepGuard AI et rôle effectif de chaque composant.}}{14}{table.caption.10}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {6.1}{\ignorespaces Endpoints REST v1 vérifiés dans \texttt {backend/app/api/routes.py}.}}{17}{table.caption.11}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {8.1}{\ignorespaces Résultats réels d'exécution des suites de tests automatisés dans l'environnement local.}}{26}{table.caption.12}%
+\contentsline {table}{\numberline {8.2}{\ignorespaces Métriques d'évaluation certifiées des modèles}}{27}{table.caption.13}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }

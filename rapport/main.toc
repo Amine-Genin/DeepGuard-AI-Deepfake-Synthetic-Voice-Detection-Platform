@@ -1,0 +1,48 @@
+\babel@toc {french}{}\relax 
+\contentsline {chapter}{Remerciements}{i}{chapter*.1}%
+\contentsline {chapter}{Résumé}{ii}{chapter*.2}%
+\contentsline {chapter}{Abstract}{iii}{chapter*.3}%
+\contentsline {chapter}{\numberline {1}Introduction générale}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Contexte du projet}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Problématique}{1}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Objectifs et répartition des responsabilités}{2}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Organisation du rapport}{2}{section.1.4}%
+\contentsline {chapter}{\numberline {2}Contexte et état de l'art}{4}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Typologie des médias synthétiques}{4}{section.2.1}%
+\contentsline {subsection}{\numberline {2.1.1}Deepfakes visuels (images faciales)}{4}{subsection.2.1.1}%
+\contentsline {subsection}{\numberline {2.1.2}Vidéos manipulées}{4}{subsection.2.1.2}%
+\contentsline {subsection}{\numberline {2.1.3}Clonage vocal et usurpation audio (\textit {Voice Spoofing})}{5}{subsection.2.1.3}%
+\contentsline {section}{\numberline {2.2}Enjeux de cybersécurité}{5}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Approches de détection et limites actuelles}{5}{section.2.3}%
+\contentsline {chapter}{\numberline {3}Analyse des besoins}{7}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Acteurs et profils d'utilisateurs}{7}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Besoins fonctionnels}{7}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Besoins non fonctionnels et contraintes}{8}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Synthèse des cas d'utilisation}{8}{section.3.4}%
+\contentsline {chapter}{\numberline {4}Conception et architecture}{10}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Architecture globale en couches}{10}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Flux d'analyse sécurisée et double mode opératoire}{11}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Modèle de données}{11}{section.4.3}%
+\contentsline {chapter}{\numberline {5}Technologies utilisées}{13}{chapter.5}%
+\contentsline {chapter}{\numberline {6}Implémentation}{15}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Interface utilisateur React / TypeScript}{15}{section.6.1}%
+\contentsline {section}{\numberline {6.2}API REST FastAPI et endpoints vérifiés}{16}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Pipelines de prétraitement et architectures ML}{18}{section.6.3}%
+\contentsline {subsection}{\numberline {6.3.1}Pipeline Image (\texttt {ml/image/})}{18}{subsection.6.3.1}%
+\contentsline {subsection}{\numberline {6.3.2}Pipeline Vidéo (\texttt {ml/video/})}{19}{subsection.6.3.2}%
+\contentsline {subsection}{\numberline {6.3.3}Pipeline Audio (\texttt {ml/audio/})}{19}{subsection.6.3.3}%
+\contentsline {section}{\numberline {6.4}État réel des modèles, inférence réelle et mode simulé}{20}{section.6.4}%
+\contentsline {section}{\numberline {6.5}Déploiement local et conteneurisation Docker}{21}{section.6.5}%
+\contentsline {chapter}{\numberline {7}Sécurité et confidentialité}{22}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Validation multicouche des fichiers téléversés}{22}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Limitation de débit, en-têtes HTTP et confidentialité}{23}{section.7.2}%
+\contentsline {chapter}{\numberline {8}Tests, validation et résultats expérimentaux}{24}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Suites de tests automatisés et résultats d'exécution}{24}{section.8.1}%
+\contentsline {section}{\numberline {8.2}Résultats d'évaluation des modèles présents dans le dépôt}{27}{section.8.2}%
+\contentsline {section}{\numberline {8.3}Analyse critique et diagnostic du \textit {Shortcut Learning} audio}{27}{section.8.3}%
+\contentsline {chapter}{\numberline {9}Captures d'écran de l'interface frontend}{29}{chapter.9}%
+\contentsline {chapter}{\numberline {10}Limites actuelles et perspectives}{33}{chapter.10}%
+\contentsline {section}{\numberline {10.1}Limites identifiées}{33}{section.10.1}%
+\contentsline {section}{\numberline {10.2}Perspectives d'évolution}{33}{section.10.2}%
+\contentsline {chapter}{Conclusion générale}{35}{chapter*.20}%
+\contentsline {chapter}{Bibliographie}{36}{chapter*.21}%
