@@ -192,22 +192,26 @@
   {\normalsize FACULTÉ DES SCIENCES}\\[2pt]
   {\normalsize DÉPARTEMENT D'INFORMATIQUE}\\[14pt]
 
-  \IfFileExists{logo_ump.png}{%
-    \includegraphics[height=3.0cm]{logo_ump.png}\\[14pt]
+  \IfFileExists{figures/logo_ump.png}{%
+    \includegraphics[height=3.0cm]{figures/logo_ump.png}\\[14pt]
   }{%
-    \begin{tcolorbox}[
-      width=7.5cm,
-      colback=umpLight,
-      colframe=umpBlue,
-      boxrule=1pt,
-      arc=4pt,
-      halign=center
-    ]
-      \textbf{\color{umpBlue}UNIVERSITÉ MOHAMMED PREMIER}\\
-      \small Faculté des Sciences — Oujda\\
-      \scriptsize (Placer \texttt{logo\_ump.png} dans le dossier \texttt{rapport/})
-    \end{tcolorbox}
-    \vspace{12pt}
+    \IfFileExists{logo_ump.png}{%
+      \includegraphics[height=3.0cm]{logo_ump.png}\\[14pt]
+    }{%
+      \begin{tcolorbox}[
+        width=7.5cm,
+        colback=umpLight,
+        colframe=umpBlue,
+        boxrule=1pt,
+        arc=4pt,
+        halign=center
+      ]
+        \textbf{\color{umpBlue}UNIVERSITÉ MOHAMMED PREMIER}\\
+        \small Faculté des Sciences — Oujda\\
+        \scriptsize (Placer \texttt{logo\_ump.png} dans \texttt{rapport/figures/})
+      \end{tcolorbox}
+      \vspace{12pt}
+    }%
   }
 
   {\large\bfseries\color{umpAccent} Master M2I — Cyber Security — Semestre 3}\\[18pt]
