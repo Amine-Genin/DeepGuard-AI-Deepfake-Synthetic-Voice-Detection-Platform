@@ -21,37 +21,37 @@
 \contentsline {section}{\numberline {3.4}Synthèse des cas d'utilisation}{8}{section.3.4}%
 \contentsline {chapter}{\numberline {4}Conception et architecture}{10}{chapter.4}%
 \contentsline {section}{\numberline {4.1}Architecture globale en couches}{10}{section.4.1}%
-\contentsline {section}{\numberline {4.2}Flux d'analyse sécurisée et double mode opératoire}{11}{section.4.2}%
+\contentsline {section}{\numberline {4.2}Flux d'analyse sécurisée et double mode opératoire}{10}{section.4.2}%
 \contentsline {section}{\numberline {4.3}Modèle de données}{11}{section.4.3}%
-\contentsline {chapter}{\numberline {5}Technologies utilisées}{13}{chapter.5}%
-\contentsline {chapter}{\numberline {6}Implémentation}{15}{chapter.6}%
-\contentsline {section}{\numberline {6.1}Interface utilisateur React / TypeScript}{15}{section.6.1}%
-\contentsline {section}{\numberline {6.2}API REST FastAPI et endpoints vérifiés}{16}{section.6.2}%
-\contentsline {section}{\numberline {6.3}Pipelines de prétraitement et architectures ML}{18}{section.6.3}%
-\contentsline {subsection}{\numberline {6.3.1}Pipeline Image (\texttt {ml/image/})}{18}{subsection.6.3.1}%
-\contentsline {subsection}{\numberline {6.3.2}Pipeline Vidéo (\texttt {ml/video/})}{19}{subsection.6.3.2}%
-\contentsline {subsection}{\numberline {6.3.3}Pipeline Audio (\texttt {ml/audio/})}{19}{subsection.6.3.3}%
-\contentsline {section}{\numberline {6.4}État des modèles, inférence réelle et mode simulé}{20}{section.6.4}%
-\contentsline {section}{\numberline {6.5}Déploiement local et conteneurisation Docker}{21}{section.6.5}%
-\contentsline {chapter}{\numberline {7}Sécurité et confidentialité}{22}{chapter.7}%
-\contentsline {section}{\numberline {7.1}Validation multicouche des fichiers téléversés}{22}{section.7.1}%
-\contentsline {section}{\numberline {7.2}Limitation de débit, en-têtes HTTP et confidentialité}{23}{section.7.2}%
-\contentsline {chapter}{\numberline {8}Jeux de données et protocole expérimental}{24}{chapter.8}%
-\contentsline {section}{\numberline {8.1}Justification du choix des jeux de données}{24}{section.8.1}%
-\contentsline {section}{\numberline {8.2}Matériel et protocole d'entraînement commun}{25}{section.8.2}%
-\contentsline {section}{\numberline {8.3}Protocoles détaillés par modalité}{25}{section.8.3}%
-\contentsline {chapter}{\numberline {9}Tests, validation, résultats et interprétation}{29}{chapter.9}%
-\contentsline {section}{\numberline {9.1}Suites de tests automatisés et résultats d'exécution}{29}{section.9.1}%
-\contentsline {section}{\numberline {9.2}Résultats d'évaluation mesurés et courbes expérimentales}{30}{section.9.2}%
-\contentsline {section}{\numberline {9.3}Interprétation des résultats}{34}{section.9.3}%
-\contentsline {subsection}{\numberline {9.3.1}Modalité Image (résultat élevé : 97,85\,\% et 98,80\,\%)}{35}{subsection.9.3.1}%
-\contentsline {subsection}{\numberline {9.3.2}Modalité Vidéo (résultat intermédiaire : 78,49\,\% par image)}{35}{subsection.9.3.2}%
-\contentsline {subsection}{\numberline {9.3.3}Modalité Audio (résultat faible : 50,92\,\% en test contre 99,55\,\% en validation)}{36}{subsection.9.3.3}%
-\contentsline {subsection}{\numberline {9.3.4}Comparaison des modèles et synthèse}{38}{subsection.9.3.4}%
-\contentsline {subsection}{\numberline {9.3.5}Leçon transversale}{39}{subsection.9.3.5}%
-\contentsline {chapter}{\numberline {10}Captures d'écran de l'interface frontend}{40}{chapter.10}%
-\contentsline {chapter}{\numberline {11}Limites actuelles et perspectives}{45}{chapter.11}%
-\contentsline {section}{\numberline {11.1}Limites identifiées}{45}{section.11.1}%
-\contentsline {section}{\numberline {11.2}Perspectives d'évolution}{46}{section.11.2}%
-\contentsline {chapter}{Conclusion générale}{47}{chapter*.35}%
-\contentsline {chapter}{Bibliographie}{49}{chapter*.36}%
+\contentsline {chapter}{\numberline {5}Technologies utilisées}{12}{chapter.5}%
+\contentsline {chapter}{\numberline {6}Implémentation}{14}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Interface utilisateur React / TypeScript}{14}{section.6.1}%
+\contentsline {section}{\numberline {6.2}API REST FastAPI et endpoints vérifiés}{15}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Pipelines de prétraitement et architectures ML}{17}{section.6.3}%
+\contentsline {subsection}{\numberline {6.3.1}Pipeline Image (\texttt {ml/image/})}{17}{subsection.6.3.1}%
+\contentsline {subsection}{\numberline {6.3.2}Pipeline Vidéo (\texttt {ml/video/})}{18}{subsection.6.3.2}%
+\contentsline {subsection}{\numberline {6.3.3}Pipeline Audio (\texttt {ml/audio/})}{18}{subsection.6.3.3}%
+\contentsline {section}{\numberline {6.4}État des modèles, inférence réelle et mode simulé}{19}{section.6.4}%
+\contentsline {section}{\numberline {6.5}Déploiement local et conteneurisation Docker}{20}{section.6.5}%
+\contentsline {chapter}{\numberline {7}Sécurité et confidentialité}{21}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Validation multicouche des fichiers téléversés}{21}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Limitation de débit, en-têtes HTTP et confidentialité}{22}{section.7.2}%
+\contentsline {chapter}{\numberline {8}Jeux de données et protocole expérimental}{23}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Justification du choix des jeux de données}{23}{section.8.1}%
+\contentsline {section}{\numberline {8.2}Matériel et protocole d'entraînement commun}{24}{section.8.2}%
+\contentsline {section}{\numberline {8.3}Protocoles détaillés par modalité}{24}{section.8.3}%
+\contentsline {chapter}{\numberline {9}Tests, validation, résultats et interprétation}{28}{chapter.9}%
+\contentsline {section}{\numberline {9.1}Suites de tests automatisés et résultats d'exécution}{28}{section.9.1}%
+\contentsline {section}{\numberline {9.2}Résultats d'évaluation mesurés et courbes expérimentales}{29}{section.9.2}%
+\contentsline {section}{\numberline {9.3}Interprétation des résultats}{33}{section.9.3}%
+\contentsline {subsection}{\numberline {9.3.1}Modalité Image (résultat élevé : 97,85\,\% et 98,80\,\%)}{34}{subsection.9.3.1}%
+\contentsline {subsection}{\numberline {9.3.2}Modalité Vidéo (résultat intermédiaire : 78,49\,\% par image)}{34}{subsection.9.3.2}%
+\contentsline {subsection}{\numberline {9.3.3}Modalité Audio (résultat faible : 50,92\,\% en test contre 99,55\,\% en validation)}{35}{subsection.9.3.3}%
+\contentsline {subsection}{\numberline {9.3.4}Comparaison des modèles et synthèse}{37}{subsection.9.3.4}%
+\contentsline {subsection}{\numberline {9.3.5}Leçon transversale}{38}{subsection.9.3.5}%
+\contentsline {chapter}{\numberline {10}Captures d'écran de l'interface frontend}{39}{chapter.10}%
+\contentsline {chapter}{\numberline {11}Limites actuelles et perspectives}{44}{chapter.11}%
+\contentsline {section}{\numberline {11.1}Limites identifiées}{44}{section.11.1}%
+\contentsline {section}{\numberline {11.2}Perspectives d'évolution}{45}{section.11.2}%
+\contentsline {chapter}{Conclusion générale}{46}{chapter*.35}%
+\contentsline {chapter}{Bibliographie}{48}{chapter*.36}%

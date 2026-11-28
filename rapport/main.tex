@@ -20,7 +20,12 @@
 ]{geometry}
 \usepackage{setspace}
 \onehalfspacing
-\emergencystretch=3em
+\tolerance=1500
+\emergencystretch=4em
+\hbadness=2000
+% Autoriser les coupures de ligne propres après les underscores (_) dans les identifiants \texttt
+\let\oldunderscore\_
+\renewcommand{\_}{\oldunderscore\allowbreak}
 
 \usepackage{xcolor}
 \definecolor{umpBlue}{HTML}{0B3D6B}
@@ -133,7 +138,7 @@
 ]{biblatex}
 \addbibresource{references.bib}
 
-\usepackage{xurl}
+\PassOptionsToPackage{hyphens}{url}
 \usepackage[
   colorlinks=true,
   linkcolor=umpBlue,
@@ -493,19 +498,19 @@ DeepGuard~AI suit une architecture modulaire en couches qui sépare clairement l
   ]
 
     % Couche Frontend
-    \node[box, minimum width=12.6cm] (fe) {
+    \node[box, minimum width=15.4cm] (fe) {
       \textbf{Frontend SPA — React 18 + TypeScript + Vite + Tailwind CSS + Recharts} (\texttt{frontend/src/})\\
       Dashboard (\texttt{/}) $\cdot$ Detection Center (\texttt{/detect/:modality}) $\cdot$ Results (\texttt{/results/:id}) $\cdot$ History (\texttt{/history})\\
       Model Evaluation (\texttt{/evaluation}) $\cdot$ Model Status (\texttt{/models-status}) $\cdot$ Settings (\texttt{/settings})
     };
 
     % Couche Backend
-    \node[box, below=1.0cm of fe, minimum width=12.6cm] (sec) {
+    \node[box, below=0.95cm of fe, minimum width=15.4cm] (sec) {
       \textbf{Middleware \& Contrôles Sécurité} (\texttt{backend/app/core/security.py})\\
       CORS $\cdot$ RateLimitMiddleware (120 req/min/IP) $\cdot$ Magic Bytes (64 octets) $\cdot$ \texttt{sanitize\_filename} $\cdot$ SHA-256 $\cdot$ Fichier éphémère UUID
     };
 
-    \node[box, below=0.55cm of sec, minimum width=5.9cm, xshift=-3.35cm] (api) {
+    \node[box, below=0.7cm of sec, minimum width=7.2cm, xshift=-4.1cm] (api) {
       \textbf{API REST FastAPI v1}\\
       (\texttt{backend/app/api/routes.py})\\
       \texttt{/api/v1/detection/\{image,video,audio\}}\\
@@ -513,7 +518,7 @@ DeepGuard~AI suit une architecture modulaire en couches qui sépare clairement l
       \texttt{/api/v1/analyses}, \texttt{/dashboard/stats}, \texttt{/settings}
     };
 
-    \node[box, below=0.55cm of sec, minimum width=5.9cm, xshift=3.35cm] (svc) {
+    \node[box, below=0.7cm of sec, minimum width=6.4cm, xshift=4.3cm] (svc) {
       \textbf{Service d'Orchestration ML}\\
       (\texttt{DetectionService})\\
       Chargement dynamique des checkpoints\\
@@ -521,31 +526,31 @@ DeepGuard~AI suit une architecture modulaire en couches qui sépare clairement l
       Lecture \texttt{evaluation\_metrics.json}
     };
 
-    % Couche ML
-    \node[box, below=1.05cm of api, minimum width=3.9cm, xshift=-1.0cm] (mlimg) {
-      \textbf{Pipeline Image} (\texttt{ml/image/})\\
-      Haar Face Crop + ELA + 8D\\
-      EfficientNet-B0 / ResNet-50
-    };
-    \node[box, right=0.45cm of mlimg, minimum width=3.9cm] (mlvid) {
+    % Couche ML (centrée sous les deux blocs API/Service)
+    \node[box, minimum width=4.4cm] (mlvid) at ($(api.south)!0.5!(svc.south)+(0,-1.45cm)$) {
       \textbf{Pipeline Vidéo} (\texttt{ml/video/})\\
       OpenCV $\le 16$ trames\\
       Agrégation temporelle
     };
-    \node[box, right=0.45cm of mlvid, minimum width=3.9cm] (mlaud) {
+    \node[box, left=0.8cm of mlvid, minimum width=4.6cm] (mlimg) {
+      \textbf{Pipeline Image} (\texttt{ml/image/})\\
+      Haar Face Crop + ELA + 8D\\
+      EfficientNet-B0 / ResNet-50
+    };
+    \node[box, right=0.8cm of mlvid, minimum width=4.6cm] (mlaud) {
       \textbf{Pipeline Audio} (\texttt{ml/audio/})\\
       Librosa 16\,kHz + Log-Mel + 10D\\
       SpecCNN-2D / AudioResNet-1D
     };
 
     % Couche Stockage
-    \node[db, below=0.95cm of mlimg, minimum width=4.8cm, xshift=0.9cm] (sqlite) {
+    \node[db, below=1.15cm of mlimg, minimum width=5.0cm] (sqlite) {
       \textbf{SQLite + SQLAlchemy 2.0}\\
       \texttt{backend/deepguard.db}\\
       \texttt{analyses} $\cdot$ \texttt{system\_settings}
     };
 
-    \node[box, below=0.95cm of mlaud, minimum width=5.8cm, xshift=-0.9cm, fill=umpLight] (models) {
+    \node[box, below=1.15cm of mlaud, minimum width=6.6cm, xshift=-0.8cm, fill=umpLight] (models) {
       \textbf{Répertoire des Modèles} (\texttt{models/})\\
       \texttt{image/}, \texttt{image\_resnet50/}, \texttt{video/}, \texttt{audio/}\\
       \texttt{config.yaml} $\cdot$ \texttt{evaluation\_metrics.json}\\
@@ -556,15 +561,15 @@ DeepGuard~AI suit une architecture modulaire en couches qui sépare clairement l
     \draw[arr] (fe.south) -- node[right, font=\scriptsize] {HTTP/JSON \& \texttt{multipart/form-data}} (sec.north);
     \draw[arr] (sec.south -| api.north) -- (api.north);
     \draw[arr] (api.east) -- (svc.west);
-    \draw[arr] (svc.south) -- ++(0,-0.35) -| (mlimg.north);
-    \draw[arr] (svc.south) -- ++(0,-0.35) -| (mlvid.north);
-    \draw[arr] (svc.south) -- ++(0,-0.35) -| (mlaud.north);
+    \draw[arr] (svc.south) -- ++(0,-0.45) -| (mlimg.north);
+    \draw[arr] (svc.south) -- ++(0,-0.45) -| (mlvid.north);
+    \draw[arr] (svc.south) -- ++(0,-0.45) -| (mlaud.north);
 
-    \draw[arr] (api.west) -- ++(-0.35,0) |- (sqlite.west);
-    \draw[darr] (models.north -| mlimg.south) -- (mlimg.south);
-    \draw[darr] (models.north -| mlvid.south) -- (mlvid.south);
-    \draw[darr] (models.north -| mlaud.south) -- (mlaud.south);
-    \draw[darr] (models.east) -- ++(0.35,0) |- (svc.east);
+    \draw[arr] (api.west) -- ++(-0.5,0) |- (sqlite.west);
+    \draw[darr] (models.north) -- ++(0,0.45) -| (mlimg.south);
+    \draw[darr] (models.north) -- ++(0,0.45) -| (mlvid.south);
+    \draw[darr] (models.north) -- ++(0,0.45) -| (mlaud.south);
+    \draw[darr] (models.east) -- ++(0.5,0) |- (svc.east);
   \end{tikzpicture}%
   }
   \caption{Architecture logicielle globale de la plateforme DeepGuard AI.}
@@ -588,27 +593,27 @@ Lorsqu'un utilisateur soumet un fichier média, la requête traverse une séquen
   ]
     \node[fstep] (u) {1. Réception \texttt{multipart/form-data} + Rate Limiter (120 req/min)};
     \node[fstep, below=of u] (v) {2. Validation : extension, taille max, Magic Bytes (64 octets), SHA-256};
-    \node[err, right=1.1cm of v, text width=3.3cm] (e400) {Rejet immédiat\\(\texttt{HTTP 400 / 413})};
+    \node[err, right=1.5cm of v, text width=3.4cm] (e400) {Rejet immédiat\\(\texttt{HTTP 400 / 413})};
     \node[fstep, below=of v] (tmp) {3. Écriture éphémère UUID (\texttt{ephemeral\_media\_file})};
-    \node[dec, below=0.6cm of tmp] (chk) {Checkpoint \texttt{best\_model.pth} présent ?};
+    \node[dec, below=0.65cm of tmp] (chk) {Checkpoint \texttt{best\_model.pth} présent ?};
 
-    \node[ok, below left=0.8cm and 0.1cm of chk, text width=4.6cm] (prod) {
+    \node[ok, below left=0.85cm and 0.4cm of chk, text width=5.2cm] (prod) {
       \textbf{Mode Production (Inférence réelle)}\\
-      Prétraitement OpenCV/Librosa\\
+      Prétraitement OpenCV / Librosa\\
       + Inférence PyTorch (\texttt{sigmoid})\\
       \texttt{production\_trained\_model}
     };
 
-    \node[dec, below right=0.8cm and 0.1cm of chk] (dev) {Mode Dev (\texttt{mock=true}) ?};
-    \node[err, right=0.9cm of dev, text width=3.2cm] (e503) {\texttt{HTTP 503}\\Modèle non entraîné\\(aucun score fabriqué)};
-    \node[fstep, below=0.7cm of dev, minimum width=4.5cm, fill=orange!10] (sim) {
+    \node[dec, below right=0.85cm and 0.4cm of chk] (dev) {Mode Dev (\texttt{mock=true}) ?};
+    \node[err, right=1.3cm of dev, text width=3.4cm] (e503) {\texttt{HTTP 503}\\Modèle non entraîné\\(aucun score fabriqué)};
+    \node[fstep, below=0.85cm of dev, minimum width=5.2cm, fill=orange!10] (sim) {
       \textbf{Mode Développement}\\
-      Prétraitement réel OpenCV/Librosa\\
+      Prétraitement réel OpenCV / Librosa\\
       Score neutre 50,0\,\% (\texttt{UNCERTAIN})\\
       \texttt{development\_simulated}
     };
 
-    \node[fstep, below=2.6cm of chk, minimum width=10.5cm] (save) {
+    \node[fstep, minimum width=12.6cm] (save) at ($(chk |- sim.south)+(0,-1.0cm)$) {
       4. Purge garantie du fichier temporaire (\texttt{finally}) $\rightarrow$ Persistance métadonnées SQLite $\rightarrow$ Réponse \texttt{HTTP 201}
     };
 
@@ -616,11 +621,11 @@ Lorsqu'un utilisateur soumet un fichier média, la requête traverse une séquen
     \draw[arr] (v) -- node[above, font=\scriptsize] {Invalide} (e400);
     \draw[arr] (v) -- node[right, font=\scriptsize] {Valide} (tmp);
     \draw[arr] (tmp) -- (chk);
-    \draw[arr] (chk) -| node[above left, font=\scriptsize] {Oui} (prod);
-    \draw[arr] (chk) -| node[above right, font=\scriptsize] {Non} (dev);
-    \draw[arr] (dev) -- node[above, font=\scriptsize] {Non} (e503);
-    \draw[arr] (dev) -- node[right, font=\scriptsize] {Oui} (sim);
-    \draw[arr] (prod.south) |- (save.west);
+    \draw[arr] (chk.west) -| node[above left, font=\scriptsize, pos=0.25] {Oui} (prod.north);
+    \draw[arr] (chk.east) -| node[above right, font=\scriptsize, pos=0.25] {Non} (dev.north);
+    \draw[arr] (dev.east) -- node[above, font=\scriptsize] {Non} (e503.west);
+    \draw[arr] (dev.south) -- node[right, font=\scriptsize] {Oui} (sim.north);
+    \draw[arr] (prod.south) -- (prod.south |- save.north);
     \draw[arr] (sim.south) -- (sim.south |- save.north);
   \end{tikzpicture}%
   }
@@ -918,7 +923,7 @@ La littérature de référence en détection de médias synthétiques s'appuie s
 Nous avons donc retenu trois corpus publics accessibles via Kaggle, sous-échantillonnés afin de rester compatibles avec un entraînement local reproductible sous contrainte de 10~heures :
 \begin{enumerate}
   \item \textbf{Modalité Image :} \textit{140k Real and Fake Faces} (\texttt{xhlulu}) \cite{kaggle140k}, copie Kaggle de 3,75\,Go (distincte de la source officielle), composée de 70\,000 visages réels issus de Flickr et de 70\,000 visages générés par StyleGAN \cite{karras2019stylegan}.
-  \item \textbf{Modalité Vidéo :} copie Kaggle de FaceForensics++ \cite{rossler2019faceforensics,kaggleffpp} en compression H.264 \texttt{c23} ($\approx 18$\,Go) (auteur : \texttt{[AUTEUR\_FF]}, URL : \texttt{[URL\_FF]}, accès le 24/11/2026), lue directement dans un notebook Kaggle afin d'extraire les visages sans téléchargement complet de l'archive vidéo.
+  \item \textbf{Modalité Vidéo :} copie Kaggle de FaceForensics++ \cite{rossler2019faceforensics,kaggleffpp} en compression H.264 \texttt{c23} ($\approx 18$\,Go) , lue directement dans un notebook Kaggle afin d'extraire les visages sans téléchargement complet de l'archive vidéo.
   \item \textbf{Modalité Audio :} \textit{The Fake-or-Real Dataset} (\texttt{mohammedabdeldayem}) \cite{kagglefor,reimao2019for}, en version \texttt{for-2seconds} (clips de 2\,s ; le corpus complet totalisant environ 17--18\,Go sur plusieurs variantes), dont un sous-ensemble de 651\,Mo (archive zip) a été extrait depuis un notebook Kaggle.
 \end{enumerate}
 

@@ -10,23 +10,23 @@
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {9.1}{\ignorespaces Courbes d'entraînement Image — EfficientNet-B0}}{31}{figure.caption.17}%
-\contentsline {figure}{\numberline {9.2}{\ignorespaces Courbes d'entraînement Image — ResNet-50}}{31}{figure.caption.18}%
-\contentsline {figure}{\numberline {9.3}{\ignorespaces Courbes d'entraînement Vidéo — EfficientNet-B0}}{32}{figure.caption.19}%
-\contentsline {figure}{\numberline {9.4}{\ignorespaces Courbes d'entraînement Audio — SpecCNN-2D}}{32}{figure.caption.20}%
-\contentsline {figure}{\numberline {9.5}{\ignorespaces Matrices de confusion — Modalités visuelles}}{32}{figure.caption.21}%
-\contentsline {figure}{\numberline {9.6}{\ignorespaces Matrices de confusion Audio — Validation contre Test}}{33}{figure.caption.22}%
-\contentsline {figure}{\numberline {9.7}{\ignorespaces Courbe ROC — Image}}{33}{figure.caption.23}%
-\contentsline {figure}{\numberline {9.8}{\ignorespaces Courbe ROC — Vidéo}}{33}{figure.caption.23}%
-\contentsline {figure}{\numberline {9.9}{\ignorespaces Courbes ROC — Audio}}{34}{figure.caption.24}%
-\contentsline {figure}{\numberline {9.10}{\ignorespaces Audio : comparaison Validation contre Test}}{34}{figure.caption.25}%
+\contentsline {figure}{\numberline {9.1}{\ignorespaces Courbes d'entraînement Image — EfficientNet-B0}}{30}{figure.caption.17}%
+\contentsline {figure}{\numberline {9.2}{\ignorespaces Courbes d'entraînement Image — ResNet-50}}{30}{figure.caption.18}%
+\contentsline {figure}{\numberline {9.3}{\ignorespaces Courbes d'entraînement Vidéo — EfficientNet-B0}}{31}{figure.caption.19}%
+\contentsline {figure}{\numberline {9.4}{\ignorespaces Courbes d'entraînement Audio — SpecCNN-2D}}{31}{figure.caption.20}%
+\contentsline {figure}{\numberline {9.5}{\ignorespaces Matrices de confusion — Modalités visuelles}}{31}{figure.caption.21}%
+\contentsline {figure}{\numberline {9.6}{\ignorespaces Matrices de confusion Audio — Validation contre Test}}{32}{figure.caption.22}%
+\contentsline {figure}{\numberline {9.7}{\ignorespaces Courbe ROC — Image}}{32}{figure.caption.23}%
+\contentsline {figure}{\numberline {9.8}{\ignorespaces Courbe ROC — Vidéo}}{32}{figure.caption.23}%
+\contentsline {figure}{\numberline {9.9}{\ignorespaces Courbes ROC — Audio}}{33}{figure.caption.24}%
+\contentsline {figure}{\numberline {9.10}{\ignorespaces Audio : comparaison Validation contre Test}}{33}{figure.caption.25}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {10.1}{\ignorespaces Tableau de bord principal (mode Production)}}{40}{figure.caption.27}%
-\contentsline {figure}{\numberline {10.2}{\ignorespaces Centre de détection — Analyse réelle d'image}}{41}{figure.caption.28}%
-\contentsline {figure}{\numberline {10.3}{\ignorespaces Centre de détection — Analyse réelle de vidéo}}{41}{figure.caption.29}%
-\contentsline {figure}{\numberline {10.4}{\ignorespaces Centre de détection — Analyse réelle audio}}{42}{figure.caption.30}%
-\contentsline {figure}{\numberline {10.5}{\ignorespaces État des modèles entraînés et GPU CUDA}}{42}{figure.caption.31}%
-\contentsline {figure}{\numberline {10.6}{\ignorespaces Page d'évaluation expérimentale des modèles}}{43}{figure.caption.32}%
-\contentsline {figure}{\numberline {10.7}{\ignorespaces Historique des analyses réelles}}{43}{figure.caption.33}%
-\contentsline {figure}{\numberline {10.8}{\ignorespaces Paramètres et télémétrie GPU CUDA}}{44}{figure.caption.34}%
+\contentsline {figure}{\numberline {10.1}{\ignorespaces Tableau de bord principal (mode Production)}}{39}{figure.caption.27}%
+\contentsline {figure}{\numberline {10.2}{\ignorespaces Centre de détection — Analyse réelle d'image}}{40}{figure.caption.28}%
+\contentsline {figure}{\numberline {10.3}{\ignorespaces Centre de détection — Analyse réelle de vidéo}}{40}{figure.caption.29}%
+\contentsline {figure}{\numberline {10.4}{\ignorespaces Centre de détection — Analyse réelle audio}}{41}{figure.caption.30}%
+\contentsline {figure}{\numberline {10.5}{\ignorespaces État des modèles entraînés et GPU CUDA}}{41}{figure.caption.31}%
+\contentsline {figure}{\numberline {10.6}{\ignorespaces Page d'évaluation expérimentale des modèles}}{42}{figure.caption.32}%
+\contentsline {figure}{\numberline {10.7}{\ignorespaces Historique des analyses réelles}}{42}{figure.caption.33}%
+\contentsline {figure}{\numberline {10.8}{\ignorespaces Paramètres et télémétrie GPU CUDA}}{43}{figure.caption.34}%
 \addvspace {10\p@ }
