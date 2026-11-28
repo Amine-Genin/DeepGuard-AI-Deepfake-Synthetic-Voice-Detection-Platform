@@ -5,12 +5,17 @@
 \contentsline {table}{\numberline {3.1}{\ignorespaces Principaux cas d'utilisation de la plateforme DeepGuard AI.}}{9}{table.caption.7}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {5.1}{\ignorespaces Pile technologique vérifiée dans le dépôt DeepGuard AI et rôle effectif de chaque composant.}}{14}{table.caption.10}%
+\contentsline {table}{\numberline {5.1}{\ignorespaces Pile technologique de la plateforme DeepGuard AI et rôle effectif de chaque composant.}}{14}{table.caption.10}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {6.1}{\ignorespaces Endpoints REST v1 vérifiés dans \texttt {backend/app/api/routes.py}.}}{17}{table.caption.11}%
+\contentsline {table}{\numberline {6.1}{\ignorespaces Endpoints REST v1 implémentés dans \texttt {backend/app/api/routes.py}.}}{17}{table.caption.11}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {8.1}{\ignorespaces Résultats réels d'exécution des suites de tests automatisés dans l'environnement local.}}{26}{table.caption.12}%
-\contentsline {table}{\numberline {8.2}{\ignorespaces Métriques d'évaluation certifiées des modèles}}{27}{table.caption.13}%
+\contentsline {table}{\numberline {8.1}{\ignorespaces Protocole expérimental — Modalité Image}}{26}{table.caption.12}%
+\contentsline {table}{\numberline {8.2}{\ignorespaces Protocole expérimental — Modalité Vidéo}}{27}{table.caption.13}%
+\contentsline {table}{\numberline {8.3}{\ignorespaces Protocole expérimental — Modalité Audio}}{28}{table.caption.14}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {9.1}{\ignorespaces Résultats d'exécution des suites de tests automatisés dans l'environnement local.}}{30}{table.caption.15}%
+\contentsline {table}{\numberline {9.2}{\ignorespaces Métriques d'évaluation mesurées des modèles}}{31}{table.caption.16}%
+\contentsline {table}{\numberline {9.3}{\ignorespaces Synthèse des résultats et causes}}{39}{table.caption.26}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }

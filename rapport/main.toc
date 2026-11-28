@@ -1,7 +1,7 @@
 \babel@toc {french}{}\relax 
 \contentsline {chapter}{Remerciements}{i}{chapter*.1}%
 \contentsline {chapter}{Résumé}{ii}{chapter*.2}%
-\contentsline {chapter}{Abstract}{iii}{chapter*.3}%
+\contentsline {chapter}{Abstract}{iv}{chapter*.3}%
 \contentsline {chapter}{\numberline {1}Introduction générale}{1}{chapter.1}%
 \contentsline {section}{\numberline {1.1}Contexte du projet}{1}{section.1.1}%
 \contentsline {section}{\numberline {1.2}Problématique}{1}{section.1.2}%
@@ -31,18 +31,27 @@
 \contentsline {subsection}{\numberline {6.3.1}Pipeline Image (\texttt {ml/image/})}{18}{subsection.6.3.1}%
 \contentsline {subsection}{\numberline {6.3.2}Pipeline Vidéo (\texttt {ml/video/})}{19}{subsection.6.3.2}%
 \contentsline {subsection}{\numberline {6.3.3}Pipeline Audio (\texttt {ml/audio/})}{19}{subsection.6.3.3}%
-\contentsline {section}{\numberline {6.4}État réel des modèles, inférence réelle et mode simulé}{20}{section.6.4}%
+\contentsline {section}{\numberline {6.4}État des modèles, inférence réelle et mode simulé}{20}{section.6.4}%
 \contentsline {section}{\numberline {6.5}Déploiement local et conteneurisation Docker}{21}{section.6.5}%
 \contentsline {chapter}{\numberline {7}Sécurité et confidentialité}{22}{chapter.7}%
 \contentsline {section}{\numberline {7.1}Validation multicouche des fichiers téléversés}{22}{section.7.1}%
 \contentsline {section}{\numberline {7.2}Limitation de débit, en-têtes HTTP et confidentialité}{23}{section.7.2}%
-\contentsline {chapter}{\numberline {8}Tests, validation et résultats expérimentaux}{24}{chapter.8}%
-\contentsline {section}{\numberline {8.1}Suites de tests automatisés et résultats d'exécution}{24}{section.8.1}%
-\contentsline {section}{\numberline {8.2}Résultats d'évaluation des modèles présents dans le dépôt}{27}{section.8.2}%
-\contentsline {section}{\numberline {8.3}Analyse critique et diagnostic du \textit {Shortcut Learning} audio}{27}{section.8.3}%
-\contentsline {chapter}{\numberline {9}Captures d'écran de l'interface frontend}{29}{chapter.9}%
-\contentsline {chapter}{\numberline {10}Limites actuelles et perspectives}{33}{chapter.10}%
-\contentsline {section}{\numberline {10.1}Limites identifiées}{33}{section.10.1}%
-\contentsline {section}{\numberline {10.2}Perspectives d'évolution}{33}{section.10.2}%
-\contentsline {chapter}{Conclusion générale}{35}{chapter*.20}%
-\contentsline {chapter}{Bibliographie}{36}{chapter*.21}%
+\contentsline {chapter}{\numberline {8}Jeux de données et protocole expérimental}{24}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Justification du choix des jeux de données}{24}{section.8.1}%
+\contentsline {section}{\numberline {8.2}Matériel et protocole d'entraînement commun}{25}{section.8.2}%
+\contentsline {section}{\numberline {8.3}Protocoles détaillés par modalité}{25}{section.8.3}%
+\contentsline {chapter}{\numberline {9}Tests, validation, résultats et interprétation}{29}{chapter.9}%
+\contentsline {section}{\numberline {9.1}Suites de tests automatisés et résultats d'exécution}{29}{section.9.1}%
+\contentsline {section}{\numberline {9.2}Résultats d'évaluation mesurés et courbes expérimentales}{30}{section.9.2}%
+\contentsline {section}{\numberline {9.3}Interprétation des résultats}{34}{section.9.3}%
+\contentsline {subsection}{\numberline {9.3.1}Modalité Image (résultat élevé : 97,85\,\% et 98,80\,\%)}{35}{subsection.9.3.1}%
+\contentsline {subsection}{\numberline {9.3.2}Modalité Vidéo (résultat intermédiaire : 78,49\,\% par image)}{35}{subsection.9.3.2}%
+\contentsline {subsection}{\numberline {9.3.3}Modalité Audio (résultat faible : 50,92\,\% en test contre 99,55\,\% en validation)}{36}{subsection.9.3.3}%
+\contentsline {subsection}{\numberline {9.3.4}Comparaison des modèles et synthèse}{38}{subsection.9.3.4}%
+\contentsline {subsection}{\numberline {9.3.5}Leçon transversale}{39}{subsection.9.3.5}%
+\contentsline {chapter}{\numberline {10}Captures d'écran de l'interface frontend}{40}{chapter.10}%
+\contentsline {chapter}{\numberline {11}Limites actuelles et perspectives}{45}{chapter.11}%
+\contentsline {section}{\numberline {11.1}Limites identifiées}{45}{section.11.1}%
+\contentsline {section}{\numberline {11.2}Perspectives d'évolution}{46}{section.11.2}%
+\contentsline {chapter}{Conclusion générale}{47}{chapter*.35}%
+\contentsline {chapter}{Bibliographie}{49}{chapter*.36}%

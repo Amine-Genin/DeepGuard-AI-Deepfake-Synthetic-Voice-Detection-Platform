@@ -3,17 +3,30 @@
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {4.1}{\ignorespaces Architecture logicielle globale de la plateforme DeepGuard AI (cohérente avec le code du dépôt).}}{10}{figure.caption.8}%
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Architecture logicielle globale de la plateforme DeepGuard AI.}}{10}{figure.caption.8}%
 \contentsline {figure}{\numberline {4.2}{\ignorespaces Flux de traitement sécurisé d'un fichier média et séparation entre Mode Production et Mode Développement.}}{11}{figure.caption.9}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {9.1}{\ignorespaces Tableau de bord principal de DeepGuard AI (\texttt {http://localhost:5173/}).}}{29}{figure.caption.14}%
-\contentsline {figure}{\numberline {9.2}{\ignorespaces Centre de détection multimodale — onglet Image (\texttt {http://localhost:5173/detect/image}).}}{30}{figure.caption.15}%
-\contentsline {figure}{\numberline {9.3}{\ignorespaces Page d'état des modèles et de disponibilité des checkpoints (\texttt {http://localhost:5173/models-status}).}}{30}{figure.caption.16}%
-\contentsline {figure}{\numberline {9.4}{\ignorespaces Page d'évaluation expérimentale des modèles (\texttt {http://localhost:5173/evaluation}).}}{31}{figure.caption.17}%
-\contentsline {figure}{\numberline {9.5}{\ignorespaces Journal d'audit et historique des analyses (\texttt {http://localhost:5173/history}).}}{31}{figure.caption.18}%
-\contentsline {figure}{\numberline {9.6}{\ignorespaces Paramètres de la plateforme et télémétrie matérielle (\texttt {http://localhost:5173/settings}).}}{32}{figure.caption.19}%
+\contentsline {figure}{\numberline {9.1}{\ignorespaces Courbes d'entraînement Image — EfficientNet-B0}}{31}{figure.caption.17}%
+\contentsline {figure}{\numberline {9.2}{\ignorespaces Courbes d'entraînement Image — ResNet-50}}{31}{figure.caption.18}%
+\contentsline {figure}{\numberline {9.3}{\ignorespaces Courbes d'entraînement Vidéo — EfficientNet-B0}}{32}{figure.caption.19}%
+\contentsline {figure}{\numberline {9.4}{\ignorespaces Courbes d'entraînement Audio — SpecCNN-2D}}{32}{figure.caption.20}%
+\contentsline {figure}{\numberline {9.5}{\ignorespaces Matrices de confusion — Modalités visuelles}}{32}{figure.caption.21}%
+\contentsline {figure}{\numberline {9.6}{\ignorespaces Matrices de confusion Audio — Validation contre Test}}{33}{figure.caption.22}%
+\contentsline {figure}{\numberline {9.7}{\ignorespaces Courbe ROC — Image}}{33}{figure.caption.23}%
+\contentsline {figure}{\numberline {9.8}{\ignorespaces Courbe ROC — Vidéo}}{33}{figure.caption.23}%
+\contentsline {figure}{\numberline {9.9}{\ignorespaces Courbes ROC — Audio}}{34}{figure.caption.24}%
+\contentsline {figure}{\numberline {9.10}{\ignorespaces Audio : comparaison Validation contre Test}}{34}{figure.caption.25}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {10.1}{\ignorespaces Tableau de bord principal (mode Production)}}{40}{figure.caption.27}%
+\contentsline {figure}{\numberline {10.2}{\ignorespaces Centre de détection — Analyse réelle d'image}}{41}{figure.caption.28}%
+\contentsline {figure}{\numberline {10.3}{\ignorespaces Centre de détection — Analyse réelle de vidéo}}{41}{figure.caption.29}%
+\contentsline {figure}{\numberline {10.4}{\ignorespaces Centre de détection — Analyse réelle audio}}{42}{figure.caption.30}%
+\contentsline {figure}{\numberline {10.5}{\ignorespaces État des modèles entraînés et GPU CUDA}}{42}{figure.caption.31}%
+\contentsline {figure}{\numberline {10.6}{\ignorespaces Page d'évaluation expérimentale des modèles}}{43}{figure.caption.32}%
+\contentsline {figure}{\numberline {10.7}{\ignorespaces Historique des analyses réelles}}{43}{figure.caption.33}%
+\contentsline {figure}{\numberline {10.8}{\ignorespaces Paramètres et télémétrie GPU CUDA}}{44}{figure.caption.34}%
 \addvspace {10\p@ }

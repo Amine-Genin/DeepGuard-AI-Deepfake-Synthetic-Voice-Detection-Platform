@@ -2392,8 +2392,30 @@
     <bcf:citekey order="23" intorder="1">mcfee2015librosa</bcf:citekey>
     <bcf:citekey order="24" intorder="1">park2019specaugment</bcf:citekey>
     <bcf:citekey order="25" intorder="1">owasp2023upload</bcf:citekey>
-    <bcf:citekey order="26" intorder="1">geirhos2020shortcut</bcf:citekey>
-    <bcf:citekey order="27" intorder="1">viola2001rapid</bcf:citekey>
+    <bcf:citekey order="26" intorder="1">rossler2019faceforensics</bcf:citekey>
+    <bcf:citekey order="27" intorder="1">dolhansky2020dfdc</bcf:citekey>
+    <bcf:citekey order="28" intorder="1">todisco2019asvspoof</bcf:citekey>
+    <bcf:citekey order="28" intorder="2">yamagishi2021asvspoof</bcf:citekey>
+    <bcf:citekey order="29" intorder="1">kaggle140k</bcf:citekey>
+    <bcf:citekey order="30" intorder="1">karras2019stylegan</bcf:citekey>
+    <bcf:citekey order="31" intorder="1">rossler2019faceforensics</bcf:citekey>
+    <bcf:citekey order="31" intorder="2">kaggleffpp</bcf:citekey>
+    <bcf:citekey order="32" intorder="1">kagglefor</bcf:citekey>
+    <bcf:citekey order="32" intorder="2">reimao2019for</bcf:citekey>
+    <bcf:citekey order="33" intorder="1">paszke2019pytorch</bcf:citekey>
+    <bcf:citekey order="38" intorder="1">kaggle140k</bcf:citekey>
+    <bcf:citekey order="39" intorder="1">karras2019stylegan</bcf:citekey>
+    <bcf:citekey order="42" intorder="1">rossler2019faceforensics</bcf:citekey>
+    <bcf:citekey order="42" intorder="2">kaggleffpp</bcf:citekey>
+    <bcf:citekey order="45" intorder="1">kagglefor</bcf:citekey>
+    <bcf:citekey order="45" intorder="2">reimao2019for</bcf:citekey>
+    <bcf:citekey order="46" intorder="1">karras2019stylegan</bcf:citekey>
+    <bcf:citekey order="47" intorder="1">durall2020upconv</bcf:citekey>
+    <bcf:citekey order="48" intorder="1">viola2001rapid</bcf:citekey>
+    <bcf:citekey order="49" intorder="1">geirhos2020shortcut</bcf:citekey>
+    <bcf:citekey order="50" intorder="1">viola2001rapid</bcf:citekey>
+    <bcf:citekey order="51" intorder="1">todisco2019asvspoof</bcf:citekey>
+    <bcf:citekey order="51" intorder="2">yamagishi2021asvspoof</bcf:citekey>
   </bcf:section>
   <!-- SORTING TEMPLATES -->
   <bcf:sortingtemplate name="none">

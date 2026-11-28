@@ -1,0 +1,1308 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ============================================================================
+% ENCODAGE, LANGUE ET POLICES
+% ============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+
+% ============================================================================
+% MISE EN PAGE, EN-TÊTES ET COULEURS
+% ============================================================================
+\usepackage[
+  top=2.5cm,
+  bottom=2.5cm,
+  left=2.5cm,
+  right=2.5cm,
+  headheight=15pt
+]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\emergencystretch=3em
+
+\usepackage{xcolor}
+\definecolor{umpBlue}{HTML}{0B3D6B}
+\definecolor{umpAccent}{HTML}{0E7490}
+\definecolor{umpLight}{HTML}{F0F6FA}
+\definecolor{codeBg}{HTML}{F8FAFC}
+\definecolor{codeBorder}{HTML}{CBD5E1}
+\definecolor{codeComment}{HTML}{64748B}
+\definecolor{codeKeyword}{HTML}{0369A1}
+\definecolor{codeString}{HTML}{047857}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{slate}{\nouppercase{\leftmark}}}
+\fancyhead[R]{\small\textcolor{umpBlue}{\textbf{DeepGuard AI — Master M2I}}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\definecolor{slate}{HTML}{475569}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+% ============================================================================
+% TABLEAUX, FIGURES, MATHÉMATIQUES ET DIAGRAMMES TIKZ
+% ============================================================================
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath,amssymb}
+\usepackage{caption}
+\captionsetup{font=small,labelfont={bf,color=umpBlue}}
+
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning,fit,backgrounds,calc}
+
+\usepackage[most]{tcolorbox}
+\newtcolorbox{screenshotplaceholder}[2]{
+  colback=umpLight,
+  colframe=umpBlue,
+  boxrule=0.8pt,
+  arc=3pt,
+  left=10pt,
+  right=10pt,
+  top=12pt,
+  bottom=12pt,
+  title={\textbf{Emplacement de capture d'écran — \texttt{figures/\detokenize{#1}}}},
+  fonttitle=\small\bfseries,
+  coltitle=white,
+  colbacktitle=umpBlue
+}
+
+% ============================================================================
+% LISTINGS (EXTRAITS DE CODE SOURCE)
+% ============================================================================
+\usepackage{listings}
+\lstdefinelanguage{TypeScript}{
+  keywords={async,await,const,let,var,function,return,if,else,try,catch,import,export,from,type,interface,new,true,false},
+  keywordstyle=\color{codeKeyword}\bfseries,
+  sensitive=true,
+  comment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  commentstyle=\color{codeComment}\itshape,
+  stringstyle=\color{codeString},
+  morestring=[b]',
+  morestring=[b]",
+  morestring=[b]`
+}
+
+\lstset{
+  backgroundcolor=\color{codeBg},
+  frame=single,
+  rulecolor=\color{codeBorder},
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{codeKeyword}\bfseries,
+  commentstyle=\color{codeComment}\itshape,
+  stringstyle=\color{codeString},
+  numbers=left,
+  numberstyle=\tiny\color{codeComment},
+  stepnumber=1,
+  numbersep=8pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  tabsize=2,
+  showstringspaces=false,
+  captionpos=b,
+  inputencoding=utf8,
+  extendedchars=true,
+  literate=
+    {é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {ë}{{\"e}}1
+    {à}{{\`a}}1 {â}{{\^a}}1 {ç}{{\c{c}}}1
+    {î}{{\^i}}1 {ï}{{\"i}}1 {ô}{{\^o}}1
+    {ù}{{\`u}}1 {û}{{\^u}}1 {É}{{\'E}}1 {À}{{\`A}}1
+}
+
+% ============================================================================
+% BIBLIOGRAPHIE (BIBLATEX + BIBER) ET LIENS HYPERTEXTES
+% ============================================================================
+\usepackage[
+  backend=biber,
+  style=numeric,
+  sorting=none,
+  maxbibnames=6
+]{biblatex}
+\addbibresource{references.bib}
+
+\usepackage{xurl}
+\usepackage[
+  colorlinks=true,
+  linkcolor=umpBlue,
+  citecolor=umpAccent,
+  urlcolor=umpAccent,
+  plainpages=false,
+  pdfpagelabels
+]{hyperref}
+
+% ============================================================================
+% TITRES DE CHAPITRES
+% ============================================================================
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{umpBlue}}
+  {\chaptertitlename\ \thechapter}{12pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-10pt}{24pt}
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{umpBlue}}
+  {\thesection}{0.8em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{umpAccent}}
+  {\thesubsection}{0.8em}{}
+
+% Macro d'insertion de capture d'écran réelle ou d'emplacement explicite
+% Paramètres : {fichier}{titre court LOF}{légende longue}{écran à capturer}{label}
+\newcommand{\frontendfigure}[5]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{figures/#1}{%
+      \includegraphics[width=0.95\textwidth]{figures/#1}%
+    }{%
+      \begin{screenshotplaceholder}{#1}{#3}
+        \textcolor{red}{\textbf{Avertissement : capture réelle manquante (\texttt{rapport/figures/\detokenize{#1}}).}}\\[4pt]
+        \textbf{Fichier attendu :} \texttt{rapport/figures/\detokenize{#1}}\\[4pt]
+        \textbf{Écran à capturer :} #4
+      \end{screenshotplaceholder}%
+    }
+    \caption[#2]{#3}
+    \label{#5}
+  \end{figure}
+}
+
+% ============================================================================
+% DÉBUT DU DOCUMENT
+% ============================================================================
+\begin{document}
+
+% ----------------------------------------------------------------------------
+% PAGE DE GARDE
+% ----------------------------------------------------------------------------
+\begin{titlepage}
+  \centering
+  \vspace*{-0.8cm}
+
+  {\large\bfseries ROYAUME DU MAROC}\\[4pt]
+  {\large\bfseries UNIVERSITÉ MOHAMMED PREMIER — OUJDA}\\[2pt]
+  {\normalsize FACULTÉ DES SCIENCES}\\[2pt]
+  {\normalsize DÉPARTEMENT D'INFORMATIQUE}\\[14pt]
+
+  \IfFileExists{figures/logo_ump.png}{%
+    \includegraphics[height=3.0cm]{figures/logo_ump.png}\\[14pt]
+  }{%
+    \IfFileExists{logo_ump.png}{%
+      \includegraphics[height=3.0cm]{logo_ump.png}\\[14pt]
+    }{%
+      \begin{tcolorbox}[
+        width=7.5cm,
+        colback=umpLight,
+        colframe=umpBlue,
+        boxrule=1pt,
+        arc=4pt,
+        halign=center
+      ]
+        \textbf{\color{umpBlue}UNIVERSITÉ MOHAMMED PREMIER}\\
+        \small Faculté des Sciences — Oujda\\
+        \scriptsize (Placer \texttt{logo\_ump.png} dans \texttt{rapport/figures/})
+      \end{tcolorbox}
+      \vspace{12pt}
+    }%
+  }
+
+  {\large\bfseries\color{umpAccent} Master M2I — Cyber Security — Semestre 3}\\[18pt]
+
+  \rule{\linewidth}{1.5pt}\\[10pt]
+  {\LARGE\bfseries\color{umpBlue} RAPPORT DE PROJET}\\[10pt]
+  {\Large\bfseries DeepGuard AI — Deepfake \& Synthetic Voice Detection Platform}\\[10pt]
+  \rule{\linewidth}{1.5pt}\\[28pt]
+
+  \begin{minipage}[t]{0.48\textwidth}
+    \begin{flushleft}
+      \textbf{\color{umpBlue}Réalisé par :}\\[6pt]
+      Genin Amine\\
+      Bensaadoun Aymane
+    \end{flushleft}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.48\textwidth}
+    \begin{flushright}
+      \textbf{\color{umpBlue}Encadré par :}\\[6pt]
+      Pr. Noura Ouerdi
+    \end{flushright}
+  \end{minipage}
+
+  \vfill
+
+  \rule{0.6\linewidth}{0.5pt}\\[8pt]
+  {\normalsize\bfseries Année universitaire : 2025--2026}
+\end{titlepage}
+
+% ----------------------------------------------------------------------------
+% PAGES PRÉLIMINAIRES (NUMÉROTATION ROMAINE)
+% ----------------------------------------------------------------------------
+\pagenumbering{roman}
+
+\chapter*{Remerciements}
+\addcontentsline{toc}{chapter}{Remerciements}
+
+Nous tenons à exprimer notre profonde gratitude à \textbf{Pr. Noura Ouerdi} pour son encadrement, ses conseils méthodologiques et son suivi tout au long de la réalisation de ce projet dans le cadre du Master M2I — Cyber Security à la Faculté des Sciences d'Oujda (Université Mohammed Premier).
+
+Nos remerciements s'adressent également à l'ensemble du corps professoral du Département d'Informatique pour la qualité des enseignements dispensés en cybersécurité, en apprentissage automatique et en génie logiciel, qui ont fourni les bases théoriques et pratiques nécessaires à la conception de la plateforme \textbf{DeepGuard AI}.
+
+Enfin, nous remercions nos collègues de promotion pour leurs retours constructifs lors des phases de conception, de validation et de discussion autour des enjeux liés aux médias synthétiques.
+
+\clearpage
+
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+
+L'essor des modèles d'intelligence artificielle générative — tels que les réseaux antagonistes génératifs (\textit{Generative Adversarial Networks}, GAN), les modèles de diffusion et les vocodeurs neuronaux de synthèse vocale — rend la production de contenus falsifiés réalistes (images, vidéos \textit{deepfakes} et voix clonées) accessible à faible coût. Ces techniques représentent un vecteur croissant de menaces en cybersécurité : fraude par usurpation vocale (\textit{vishing}), contournement de vérification biométrique et campagnes de désinformation.
+
+Ce rapport présente la conception, l'implémentation, l'entraînement et l'évaluation de \textbf{DeepGuard AI}, une plateforme web d'analyse forensique multimodale conçue pour détecter les images faciales manipulées, les vidéos altérées et les enregistrements vocaux synthétiques. La solution s'articule autour de trois couches découplées : une interface web réactive en React~18 et TypeScript, une API REST FastAPI durcie contre les attaques liées au téléversement de fichiers (inspection des octets magiques, assainissement des noms de fichiers, limitation de débit par adresse IP, empreintes SHA-256 et stockage éphémère auto-purgé), et un moteur d'apprentissage profond PyTorch structuré en trois pipelines indépendants (\texttt{image}, \texttt{video}, \texttt{audio}).
+
+L'architecture impose une séparation rigoureuse entre le \textbf{mode Production} (inférence réelle conditionnée par la présence de poids entraînés \texttt{best\_model.pth}, retournant \texttt{HTTP 503} en leur absence sans jamais fabriquer de scores) et le \textbf{mode Développement} (simulation explicitement étiquetée permettant de tester les prétraitements OpenCV/Librosa et l'interface). Les poids entraînés (\texttt{best\_model.pth}) sont disponibles localement dans \texttt{models/}, exclus du suivi Git par \texttt{.gitignore} et transmis par archive séparée.
+
+Sur les jeux de test retenus, les résultats mesurés mettent en évidence de forts contrastes selon la modalité : en \textbf{image} (140k Real and Fake Faces), \texttt{EfficientNet-B0} atteint \textbf{97,85\,\%} d'exactitude (AUC~0,9980) et \texttt{ResNet-50} atteint \textbf{98,80\,\%} (AUC~0,9991) sur 8\,000 visages, grâce à une tâche favorable opposant des portraits réels à un générateur StyleGAN unique. En \textbf{vidéo} (copie Kaggle de FaceForensics++ c23, évaluation image par image sur 1\,678 visages), \texttt{EfficientNet-B0} obtient \textbf{78,49\,\%} (AUC~0,8795), un score intermédiaire expliqué par des manipulations plus subtiles, la compression c23, l'absence de modélisation temporelle et un découpage strict par groupes de vidéos liées. En \textbf{audio} (Fake-or-Real \texttt{for-2seconds}), \texttt{SpecCNN-2D} atteint 99,55\,\% en validation mais s'effondre à \textbf{50,92\,\%} (AUC~0,6917, rappel~2,39\,\%) sur les 1\,088 clips de test. Bien qu'un raccourci lié aux fichiers dont le nom indique une source MP3 ait été identifié sur environ 90\,\% des faux d'entraînement et de validation, une expérience de contrôle sans MP3 (\texttt{audio\_nomp3}) conserve 100\,\% en validation pour environ 50\,\% en test : ce biais ne suffit donc pas à expliquer l'échec, que nous relions à l'hypothèse d'un partage de sources entre entraînement et validation couplé à un décalage de distribution envers le test. Le modèle audio actuel ne peut donc pas être considéré comme fiable.
+
+\vspace{12pt}
+\noindent\textbf{Mots-clés :} Deepfake, Détection de voix synthétique, Cybersécurité, Analyse forensique multimédia, Apprentissage profond, PyTorch, FastAPI, React, Error Level Analysis, Spectrogramme Mel.
+
+\clearpage
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+The rapid progress of generative artificial intelligence—including Generative Adversarial Networks (GANs), diffusion models, and neural voice synthesis vocoders—has lowered the technical barrier to producing realistic manipulated images, deepfake videos, and cloned voices. In cybersecurity, these synthetic media pose growing risks such as executive voice-cloning fraud (vishing), biometric identity verification bypass, and disinformation.
+
+This report presents the design, implementation, training, and evaluation of \textbf{DeepGuard AI}, a full-stack multimodal forensic detection platform built to inspect facial images, videos, and audio recordings. The system relies on three decoupled tiers: a React~18 and TypeScript web interface, a security-hardened FastAPI REST backend (enforcing binary magic-byte inspection, filename sanitization against path traversal, sliding-window IP rate limiting, SHA-256 hashing, and ephemeral temporary file disposal), and a modular PyTorch machine learning engine organized into independent \texttt{image}, \texttt{video}, and \texttt{audio} pipelines.
+
+To uphold academic and operational integrity, the platform enforces strict separation between \textbf{Production Mode} (real PyTorch inference requiring trained \texttt{best\_model.pth} checkpoints and returning \texttt{HTTP 503} when weights are absent, never fabricating suspicion scores) and \textbf{Development Mode} (explicitly tagged simulated inference executing real OpenCV and Librosa preprocessing for end-to-end testing). Trained \texttt{best\_model.pth} weights are available locally in \texttt{models/}, excluded from Git via \texttt{.gitignore}, and delivered through a separate archive.
+
+Measured test-set evaluations reveal marked differences across modalities: on \textbf{images} (140k Real and Fake Faces, 8,000 test faces), \texttt{EfficientNet-B0} reaches \textbf{97.85\%} accuracy (AUC~0.9980) and \texttt{ResNet-50} reaches \textbf{98.80\%} (AUC~0.9991), benefiting from a favorable real-versus-StyleGAN distinction. On \textbf{video} (a Kaggle copy of FaceForensics++ c23, evaluated frame-by-frame on 1,678 face frames), \texttt{EfficientNet-B0} achieves \textbf{78.49\%} accuracy (AUC~0.8795), reflecting subtler manipulations, c23 compression, frame-level classification without temporal modeling, and a strict linked-video group split. On \textbf{audio} (Fake-or-Real \texttt{for-2seconds}), \texttt{SpecCNN-2D} scores 99.55\% on validation but drops to \textbf{50.92\%} accuracy (AUC~0.6917, recall~2.39\%) on the 1,088-clip test set. Although a shortcut involving fake filenames indicating an MP3 source was identified in roughly 90\% of training and validation fakes, a controlled MP3-free run (\texttt{audio\_nomp3}) still yields 100\% validation accuracy versus ~50\% on test. The MP3 shortcut alone therefore does not explain the failure, which we hypothesize stems from shared source recordings between training and validation slices alongside a distribution shift toward the test set; consequently, the current audio model is not reliable.
+
+\vspace{12pt}
+\noindent\textbf{Keywords:} Deepfake Detection, Synthetic Voice Detection, Cybersecurity, Media Forensics, Deep Learning, PyTorch, FastAPI, React, Error Level Analysis, Log-Mel Spectrogram.
+
+\clearpage
+
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+
+% ----------------------------------------------------------------------------
+% CORPS DU RAPPORT (NUMÉROTATION ARABE)
+% ----------------------------------------------------------------------------
+\pagenumbering{arabic}
+
+% ============================================================================
+% CHAPITRE 1 : INTRODUCTION GÉNÉRALE
+% ============================================================================
+\chapter{Introduction générale}
+
+\section{Contexte du projet}
+
+Au cours des dernières années, les modèles d'intelligence artificielle générative ont connu une évolution rapide tant dans le domaine de la vision par ordinateur que dans celui du traitement de la parole. Des architectures telles que les réseaux antagonistes génératifs (\textit{Generative Adversarial Networks}, GAN) \cite{karras2019stylegan}, les auto-encodeurs de permutation faciale et les systèmes neuronaux de synthèse vocale (\textit{Text-to-Speech}, TTS) ou de conversion de voix (\textit{Voice Conversion}, VC) permettent désormais de produire des médias synthétiques difficilement discernables à l'œil nu ou à l'oreille humaine.
+
+Dans le domaine de la cybersécurité, ces technologies sont de plus en plus exploitées à des fins malveillantes : attaques d'ingénierie sociale reposant sur l'usurpation de la voix d'un dirigeant (\textit{vishing}), contournement de systèmes d'authentification biométrique faciale ou vocale lors de procédures de vérification d'identité à distance (\textit{eKYC}), falsification de preuves numériques et diffusion de contenus trompeurs. Face à cette menace multimodale, le recours à des outils automatisés d'analyse forensique devient essentiel pour assister les analystes sécurité dans l'évaluation de l'authenticité des médias.
+
+C'est dans ce cadre qu'a été conçu et développé \textbf{DeepGuard AI — Deepfake \& Synthetic Voice Detection Platform}, un projet réalisé au cours du semestre~3 du Master M2I — Cyber Security à la Faculté des Sciences d'Oujda (Université Mohammed Premier).
+
+\section{Problématique}
+
+La mise en place d'une plateforme de détection de médias synthétiques crédible et exploitable en cybersécurité soulève plusieurs défis techniques et méthodologiques :
+\begin{itemize}
+  \item \textbf{Hétérogénéité des modalités :} les artefacts laissés par une manipulation d'image (incohérences de compression JPEG, coutures de fusion faciale, anomalies haute fréquence), d'une vidéo (scintillement inter-trames) ou d'un fichier audio (lissage spectral des vocodeurs, coupures fréquentielles) nécessitent des chaînes de prétraitement et des modèles neuronaux dédiés.
+  \item \textbf{Sécurité de la surface d'exposition :} une plateforme acceptant le téléversement de fichiers multimédias potentiellement non fiables constitue une cible privilégiée (fichiers exécutables déguisés, traversée de répertoires, déni de service par saturation mémoire ou requêtes massives, persistance involontaire de données biométriques sensibles) \cite{owasp2023upload}.
+  \item \textbf{Fiabilité et transparence des prédictions :} un détecteur probabiliste ne peut garantir une certitude absolue. Il doit gérer explicitement les cas ambigus par une zone d'incertitude, fournir des indicateurs explicables (carte ELA, spectrogramme, horodatages suspects) et refuser de produire des scores fictifs lorsque les poids d'un modèle entraîné ne sont pas disponibles.
+  \item \textbf{Risque de biais d'apprentissage :} sans séparation stricte des identités et des sources entre les ensembles d'entraînement et de test ni contrôle des biais d'encodage, les réseaux profonds peuvent mémoriser des raccourcis non pertinents (\textit{shortcut learning}) \cite{geirhos2020shortcut}.
+\end{itemize}
+
+\section{Objectifs et répartition des responsabilités}
+
+Le projet \textbf{DeepGuard AI} vise à fournir une plateforme web complète, modulaire et sécurisée remplissant quatre objectifs principaux :
+\begin{enumerate}
+  \item Concevoir une application web \textit{full-stack} permettant de soumettre, analyser et auditer des images, vidéos et enregistrements audio depuis une interface unifiée.
+  \item Intégrer des contrôles de cybersécurité conformes aux bonnes pratiques (validation par octets magiques, assainissement des noms, empreinte SHA-256, stockage éphémère, limitation de débit).
+  \item Implémenter trois pipelines d'apprentissage profond PyTorch (\texttt{ml/image}, \texttt{ml/video}, \texttt{ml/audio}) combinant extraction de caractéristiques forensiques explicites et réseaux de neurones convolutifs.
+  \item Assurer un découplage propre entre le développement logiciel de la plateforme (réalisé par \textbf{Amine Genin} : architecture \textit{full-stack}, sécurité, prétraitement, pipelines ML et tests) et la préparation des jeux de données, l'entraînement et l'évaluation des modèles (réalisés par \textbf{Aymane Bensaadoun}), avec une intégration directe des checkpoints \texttt{best\_model.pth} et des rapports \texttt{evaluation\_metrics.json} dans \texttt{models/}.
+\end{enumerate}
+
+\section{Organisation du rapport}
+
+Ce rapport est structuré de manière progressive :
+\begin{itemize}
+  \item Le \textbf{chapitre~2} expose le contexte scientifique et l'état de l'art sur les deepfakes visuels, les vidéos manipulées, le clonage vocal et les limites actuelles de la détection.
+  \item Le \textbf{chapitre~3} formalise l'analyse des besoins fonctionnels, non fonctionnels, les contraintes et les cas d'utilisation.
+  \item Le \textbf{chapitre~4} détaille la conception et l'architecture logicielle et matérielle, illustrées par des schémas TikZ conformes à l'implémentation.
+  \item Le \textbf{chapitre~5} recense les technologies utilisées et leur rôle exact dans le projet.
+  \item Le \textbf{chapitre~6} présente l'implémentation concrète du frontend, du backend, des pipelines ML, de la persistance et du déploiement, en distinguant clairement fonctionnalités implémentées, état local du répertoire \texttt{models/}, inférence réelle et mode simulé.
+  \item Le \textbf{chapitre~7} analyse les contrôles de sécurité et de confidentialité implémentés dans le code source.
+  \item Le \textbf{chapitre~8} décrit les jeux de données retenus, le protocole expérimental, le matériel utilisé et les hyperparamètres d'entraînement.
+  \item Le \textbf{chapitre~9} rend compte des tests automatisés exécutés, des métriques mesurées sur jeux de test, des courbes d'apprentissage et de l'\textbf{interprétation détaillée des résultats} par modalité.
+  \item Le \textbf{chapitre~10} présente les vues de l'interface frontend en mode Production (et les emplacements dédiés aux captures actualisées).
+  \item Le \textbf{chapitre~11} discute les limites actuelles et les perspectives d'amélioration, avant la conclusion générale.
+\end{itemize}
+
+% ============================================================================
+% CHAPITRE 2 : CONTEXTE ET ÉTAT DE L'ART
+% ============================================================================
+\chapter{Contexte et état de l'art}
+
+\section{Typologie des médias synthétiques}
+
+\subsection{Deepfakes visuels (images faciales)}
+
+Les falsifications d'images faciales recouvrent principalement deux familles techniques :
+\begin{itemize}
+  \item \textbf{La synthèse complète de visages :} générée par des architectures GAN telles que StyleGAN \cite{karras2019stylegan} ou des modèles de diffusion, produisant des portraits photoréalistes d'individus inexistants (comme les 70\,000 visages synthétiques du jeu de données Kaggle 140k).
+  \item \textbf{La manipulation ciblée d'identité ou d'attributs :} substitution de visage (\textit{FaceSwap}), transfert d'expression (\textit{Face2Face}) ou retouche locale par réseaux neuronaux (\textit{NeuralTextures}), documentées dans le corpus de référence FaceForensics++ \cite{rossler2019faceforensics}.
+\end{itemize}
+
+Bien que visuellement convaincantes, ces manipulations introduisent fréquemment des anomalies détectables par analyse forensique : différences de niveaux d'erreur de recompression JPEG mesurées par l'\textit{Error Level Analysis} (ELA) \cite{krawetz2007ela}, artefacts de couture sur le contour du masque facial, et anomalies dans la distribution spectrale haute fréquence induites par les couches de sur-échantillonnage (\textit{up-convolution}) des réseaux génératifs \cite{durall2020upconv}.
+
+\subsection{Vidéos manipulées}
+
+Dans le cas des vidéos, la génération ou la substitution faciale s'opère généralement trame par trame (\textit{frame-by-frame}). Des corpus comme FaceForensics++ \cite{rossler2019faceforensics} et le \textit{DeepFake Detection Challenge} (DFDC) \cite{dolhansky2020dfdc} mettent en évidence des incohérences temporelles caractéristiques : scintillement de luminance ou de colorimétrie autour du visage (\textit{temporal flickering}), perte de cohérence lors des mouvements rapides de tête, et variations anormales de netteté d'une image à l'autre. La détection vidéo repose donc souvent sur l'échantillonnage de trames clés, l'extraction faciale par trame et l'agrégation temporelle des scores de suspicion.
+
+\subsection{Clonage vocal et usurpation audio (\textit{Voice Spoofing})}
+
+Les attaques vocales reposent sur deux paradigmes principaux étudiés dans les campagnes internationales ASVspoof~2019 \cite{todisco2019asvspoof} et ASVspoof~2021 \cite{yamagishi2021asvspoof} :
+\begin{itemize}
+  \item \textbf{Synthèse parole-texte (\textit{Text-to-Speech}, TTS) :} génération d'une voix parlée à partir d'un texte en imitant le timbre d'un locuteur cible.
+  \item \textbf{Conversion de voix (\textit{Voice Conversion}, VC) :} transformation de la voix d'un locuteur source pour reproduire l'identité vocale d'un locuteur cible tout en conservant le contenu linguistique.
+\end{itemize}
+
+Ces systèmes laissent des signatures acoustiques subtiles dans les représentations temps-fréquence (spectrogrammes Log-Mel et coefficients cepstraux sur l'échelle Mel, MFCC) : sur-lissage des trajectoires cepstrales d'ordre élevé, modulation d'enveloppe syllabique trop régulière, platitude spectrale anormale et résidus de phase ou coupures haute fréquence au-dessus de 5{,}5\,kHz induits par les vocodeurs neuronaux.
+
+\section{Enjeux de cybersécurité}
+
+Pour les organisations et les citoyens, la démocratisation des deepfakes modifie le paysage des menaces :
+\begin{itemize}
+  \item \textbf{Fraude au président et \textit{vishing} :} usurpation vocale en temps réel ou par message audio pour autoriser des virements frauduleux ou obtenir des identifiants.
+  \item \textbf{Contournement biométrique :} attaque par présentation (\textit{presentation attack}) ou injection de flux vidéo/audio synthétique contre des systèmes d'authentification à distance.
+  \item \textbf{Atteinte à l'intégrité informationnelle :} fabrication de preuves audiovisuelles falsifiées et campagnes d'influence.
+\end{itemize}
+
+\section{Approches de détection et limites actuelles}
+
+Les détecteurs modernes combinent généralement des réseaux de neurones convolutifs (\textit{Convolutional Neural Networks}, CNN) tels qu'EfficientNet \cite{tan2019efficientnet} et ResNet \cite{he2016resnet} avec des descripteurs forensiques physiques (ELA, transformée en cosinus discrète 2D, spectrogrammes Mel). Toutefois, la littérature souligne plusieurs limites majeures :
+\begin{enumerate}
+  \item \textbf{Généralisation inter-domaines :} un modèle performant sur un générateur donné peut voir ses performances chuter face à un générateur inédit ou à de fortes compressions (réseaux sociaux, codecs téléphoniques).
+  \item \textbf{Apprentissage par raccourci (\textit{Shortcut Learning}) \cite{geirhos2020shortcut} :} les réseaux profonds tendent à exploiter des corrélations parasites présentes dans les données d'entraînement (par exemple un format d'encodage MP3 présent uniquement dans la classe falsifiée) plutôt que les artefacts intrinsèques de synthèse. Ce phénomène a d'ailleurs été observé et documenté expérimentalement dans la modalité audio de DeepGuard~AI.
+  \item \textbf{Caractère probabiliste :} aucun détecteur ne fournit une preuve mathématique absolue ; ses sorties doivent être interprétées comme une aide à la décision forensique, complétée par des zones d'incertitude et des éléments explicables.
+\end{enumerate}
+
+% ============================================================================
+% CHAPITRE 3 : ANALYSE DES BESOINS
+% ============================================================================
+\chapter{Analyse des besoins}
+
+\section{Acteurs et profils d'utilisateurs}
+
+Deux profils principaux interagissent avec la plateforme DeepGuard~AI :
+\begin{itemize}
+  \item \textbf{Analyste cybersécurité / enquêteur forensique :} soumet des médias suspects (images, vidéos, fichiers audio), consulte les scores de suspicion et les visualisations explicatives (visage recadré, carte ELA, chronologie vidéo, spectrogramme Mel), recherche et audite l'historique des analyses, et exporte des rapports JSON.
+  \item \textbf{Administrateur / ingénieur ML :} vérifie la disponibilité des checkpoints PyTorch et du matériel de calcul (CPU/GPU CUDA), ajuste les seuils d'incertitude et le nombre maximal de trames vidéo analysées, consulte les métriques d'évaluation sur jeux de test isolés, et bascule entre le mode Production et le mode Développement pour les tests d'intégration.
+\end{itemize}
+
+\section{Besoins fonctionnels}
+
+La conception de la plateforme répond aux besoins fonctionnels suivants :
+\begin{itemize}
+  \item \textbf{BF1 — Détection d'images manipulées :} téléversement d'images (\texttt{.png}, \texttt{.jpg}, \texttt{.jpeg}, \texttt{.webp}, \texttt{.bmp}), détection et recadrage du visage, calcul de la carte ELA et du vecteur forensique 8D, inférence CNN (EfficientNet-B0 ou ResNet-50) et restitution du verdict (\texttt{REAL}, \texttt{FAKE} ou \texttt{UNCERTAIN}).
+  \item \textbf{BF2 — Détection de vidéos deepfakes :} téléversement de vidéos (\texttt{.mp4}, \texttt{.avi}, \texttt{.mov}), échantillonnage uniforme de trames (jusqu'à 16 par défaut, configurable entre 4 et 48), analyse faciale trame par trame, détection des horodatages suspects et calcul d'un score agrégé.
+  \item \textbf{BF3 — Détection de voix synthétiques :} téléversement d'enregistrements audio (\texttt{.wav}, \texttt{.mp3}, \texttt{.flac}, \texttt{.ogg}), standardisation à 16\,kHz mono sur 4{,}0\,s, extraction d'un spectrogramme Log-Mel et d'un vecteur acoustique 10D, classification par SpecCNN-2D ou AudioResNet-1D, et verdict (\texttt{REAL VOICE}, \texttt{SYNTHETIC VOICE} ou \texttt{UNCERTAIN}).
+  \item \textbf{BF4 — Tableau de bord et télémétrie :} affichage temps réel des compteurs globaux, de la répartition par modalité et par verdict, de la synthèse des performances des modèles et des analyses récentes.
+  \item \textbf{BF5 — Historique d'audit et export :} consultation paginée des analyses passées avec recherche textuelle (nom de fichier, SHA-256, modèle), filtres par modalité et verdict, tri dynamique, suppression et téléchargement du rapport JSON complet.
+  \item \textbf{BF6 — Superviseur d'état et d'évaluation des modèles :} affichage en direct de l'état de chaque checkpoint (\texttt{Trained} / \texttt{Not trained}), du matériel détecté (CPU/CUDA) et des métriques d'évaluation réelles (Exactitude, Précision, Rappel, F1-Score, ROC-AUC, matrice de confusion).
+  \item \textbf{BF7 — Paramétrage dynamique :} modification persistante des architectures par défaut, de la bande d'incertitude (seuils bas et haut), du nombre de trames vidéo et du mode simulé de développement.
+\end{itemize}
+
+\section{Besoins non fonctionnels et contraintes}
+
+\begin{itemize}
+  \item \textbf{Sécurité des téléversements :} rejet des extensions non autorisées, vérification des signatures binaires (\textit{magic bytes}), blocage des en-têtes d'exécutables ou de scripts, plafonnement strict de la taille des fichiers et limitation de débit par adresse IP.
+  \item \textbf{Confidentialité biométrique :} aucune conservation permanente des médias téléversés sur disque ; seules les métadonnées, l'empreinte cryptographique SHA-256 et les résultats d'analyse sont enregistrés en base SQLite.
+  \item \textbf{Intégrité scientifique :} interdiction absolue de fabriquer de fausses prédictions ou de fausses métriques lorsque les checkpoints entraînés sont absents (retour explicite \texttt{HTTP 503} en mode Production).
+  \item \textbf{Portabilité et modularité :} exécution possible en local (Windows/Linux, CPU ou GPU NVIDIA CUDA) ou via conteneurs Docker Compose, avec découplage net entre plateforme applicative et entraînement ML.
+  \item \textbf{Transparence probabiliste :} chaque réponse d'analyse inclut un avertissement explicite rappelant le caractère probabiliste de la détection par IA.
+\end{itemize}
+
+\section{Synthèse des cas d'utilisation}
+
+Le tableau~\ref{tab:use-cases} récapitule les principaux cas d'utilisation pris en charge par l'application.
+
+\begin{table}[H]
+  \centering
+  \caption{Principaux cas d'utilisation de la plateforme DeepGuard AI.}
+  \label{tab:use-cases}
+  \small
+  \begin{tabularx}{\textwidth}{l l X}
+    \toprule
+    \textbf{ID} & \textbf{Cas d'utilisation} & \textbf{Description vérifiée dans l'application} \\
+    \midrule
+    CU1 & Analyser un média & Téléverser une image, vidéo ou piste audio via \texttt{/detect/\{modality\}}, valider sa signature binaire, exécuter le prétraitement et l'inférence, puis afficher le rapport détaillé (\texttt{/results/:id}). \\
+    CU2 & Consulter le tableau de bord & Visualiser sur \texttt{/} les statistiques agrégées issues de SQLite, les graphiques de distribution et les analyses récentes. \\
+    CU3 & Auditer l'historique & Rechercher, filtrer, trier, consulter ou supprimer les analyses stockées sur \texttt{/history}. \\
+    CU4 & Vérifier l'état des modèles & Contrôler sur \texttt{/models-status} la présence des fichiers \texttt{best\_model.pth}, l'accélération CUDA et basculer le mode Développement. \\
+    CU5 & Consulter les benchmarks & Examiner sur \texttt{/evaluation} les métriques mesurées chargées depuis \texttt{models/*/evaluation\_metrics.json} et la matrice de confusion. \\
+    CU6 & Configurer la plateforme & Régler sur \texttt{/settings} les modèles par défaut, la bande d'incertitude (\([38\,\%, 62\,\%]\) par défaut) et le nombre maximal de trames vidéo. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ============================================================================
+% CHAPITRE 4 : CONCEPTION ET ARCHITECTURE
+% ============================================================================
+\chapter{Conception et architecture}
+
+\section{Architecture globale en couches}
+
+DeepGuard~AI suit une architecture modulaire en couches qui sépare clairement la présentation utilisateur, l'orchestration sécurisée de l'API REST, les moteurs de traitement et d'apprentissage profond, ainsi que la persistance des données et des modèles. La figure~\ref{fig:arch-globale} illustre cette topologie applicative.
+
+\begin{figure}[H]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    node distance=0.6cm and 0.8cm,
+    box/.style={
+      rectangle, rounded corners=3pt, draw=umpBlue, fill=white,
+      thick, align=center, font=\footnotesize, inner sep=6pt
+    },
+    layer/.style={
+      rectangle, rounded corners=5pt, draw=umpAccent, dashed,
+      fill=umpLight, inner sep=8pt
+    },
+    db/.style={
+      cylinder, shape border rotate=90, draw=umpBlue, fill=white,
+      thick, aspect=0.25, align=center, font=\footnotesize, inner sep=5pt
+    },
+    arr/.style={-{Stealth[length=2.5mm]}, thick, color=umpBlue},
+    darr/.style={-{Stealth[length=2.5mm]}, thick, dashed, color=umpAccent}
+  ]
+
+    % Couche Frontend
+    \node[box, minimum width=12.6cm] (fe) {
+      \textbf{Frontend SPA — React 18 + TypeScript + Vite + Tailwind CSS + Recharts} (\texttt{frontend/src/})\\
+      Dashboard (\texttt{/}) $\cdot$ Detection Center (\texttt{/detect/:modality}) $\cdot$ Results (\texttt{/results/:id}) $\cdot$ History (\texttt{/history})\\
+      Model Evaluation (\texttt{/evaluation}) $\cdot$ Model Status (\texttt{/models-status}) $\cdot$ Settings (\texttt{/settings})
+    };
+
+    % Couche Backend
+    \node[box, below=1.0cm of fe, minimum width=12.6cm] (sec) {
+      \textbf{Middleware \& Contrôles Sécurité} (\texttt{backend/app/core/security.py})\\
+      CORS $\cdot$ RateLimitMiddleware (120 req/min/IP) $\cdot$ Magic Bytes (64 octets) $\cdot$ \texttt{sanitize\_filename} $\cdot$ SHA-256 $\cdot$ Fichier éphémère UUID
+    };
+
+    \node[box, below=0.55cm of sec, minimum width=5.9cm, xshift=-3.35cm] (api) {
+      \textbf{API REST FastAPI v1}\\
+      (\texttt{backend/app/api/routes.py})\\
+      \texttt{/api/v1/detection/\{image,video,audio\}}\\
+      \texttt{/api/v1/models/\{status,evaluation\}}\\
+      \texttt{/api/v1/analyses}, \texttt{/dashboard/stats}, \texttt{/settings}
+    };
+
+    \node[box, below=0.55cm of sec, minimum width=5.9cm, xshift=3.35cm] (svc) {
+      \textbf{Service d'Orchestration ML}\\
+      (\texttt{DetectionService})\\
+      Chargement dynamique des checkpoints\\
+      Contrôle Mode Production / Mode Dev\\
+      Lecture \texttt{evaluation\_metrics.json}
+    };
+
+    % Couche ML
+    \node[box, below=1.05cm of api, minimum width=3.9cm, xshift=-1.0cm] (mlimg) {
+      \textbf{Pipeline Image} (\texttt{ml/image/})\\
+      Haar Face Crop + ELA + 8D\\
+      EfficientNet-B0 / ResNet-50
+    };
+    \node[box, right=0.45cm of mlimg, minimum width=3.9cm] (mlvid) {
+      \textbf{Pipeline Vidéo} (\texttt{ml/video/})\\
+      OpenCV $\le 16$ trames\\
+      Agrégation temporelle
+    };
+    \node[box, right=0.45cm of mlvid, minimum width=3.9cm] (mlaud) {
+      \textbf{Pipeline Audio} (\texttt{ml/audio/})\\
+      Librosa 16\,kHz + Log-Mel + 10D\\
+      SpecCNN-2D / AudioResNet-1D
+    };
+
+    % Couche Stockage
+    \node[db, below=0.95cm of mlimg, minimum width=4.8cm, xshift=0.9cm] (sqlite) {
+      \textbf{SQLite + SQLAlchemy 2.0}\\
+      \texttt{backend/deepguard.db}\\
+      \texttt{analyses} $\cdot$ \texttt{system\_settings}
+    };
+
+    \node[box, below=0.95cm of mlaud, minimum width=5.8cm, xshift=-0.9cm, fill=umpLight] (models) {
+      \textbf{Répertoire des Modèles} (\texttt{models/})\\
+      \texttt{image/}, \texttt{image\_resnet50/}, \texttt{video/}, \texttt{audio/}\\
+      \texttt{config.yaml} $\cdot$ \texttt{evaluation\_metrics.json}\\
+      \texttt{best\_model.pth} \textit{(présents localement, hors Git)}
+    };
+
+    % Flèches
+    \draw[arr] (fe.south) -- node[right, font=\scriptsize] {HTTP/JSON \& \texttt{multipart/form-data}} (sec.north);
+    \draw[arr] (sec.south -| api.north) -- (api.north);
+    \draw[arr] (api.east) -- (svc.west);
+    \draw[arr] (svc.south) -- ++(0,-0.35) -| (mlimg.north);
+    \draw[arr] (svc.south) -- ++(0,-0.35) -| (mlvid.north);
+    \draw[arr] (svc.south) -- ++(0,-0.35) -| (mlaud.north);
+
+    \draw[arr] (api.west) -- ++(-0.35,0) |- (sqlite.west);
+    \draw[darr] (models.north -| mlimg.south) -- (mlimg.south);
+    \draw[darr] (models.north -| mlvid.south) -- (mlvid.south);
+    \draw[darr] (models.north -| mlaud.south) -- (mlaud.south);
+    \draw[darr] (models.east) -- ++(0.35,0) |- (svc.east);
+  \end{tikzpicture}%
+  }
+  \caption{Architecture logicielle globale de la plateforme DeepGuard AI.}
+  \label{fig:arch-globale}
+\end{figure}
+
+\section{Flux d'analyse sécurisée et double mode opératoire}
+
+Lorsqu'un utilisateur soumet un fichier média, la requête traverse une séquence déterministe combinant validation de sécurité, isolement temporaire, vérification de disponibilité du modèle et décision par seuils d'incertitude. La figure~\ref{fig:flux-analyse} résume ce workflow tel qu'il est codé dans \texttt{backend/app/api/routes.py}, \texttt{backend/app/core/security.py} et \texttt{ml/*/inference.py}.
+
+\begin{figure}[H]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    node distance=0.55cm and 0.9cm,
+    fstep/.style={rectangle, rounded corners=3pt, draw=umpBlue, fill=white, thick, align=center, font=\footnotesize, minimum width=5.6cm, inner sep=5pt},
+    dec/.style={diamond, aspect=2.6, draw=umpAccent, fill=umpLight, thick, align=center, font=\footnotesize, inner sep=2pt},
+    err/.style={rectangle, rounded corners=3pt, draw=red!70!black, fill=red!6, thick, align=center, font=\footnotesize, inner sep=5pt},
+    ok/.style={rectangle, rounded corners=3pt, draw=green!50!black, fill=green!6, thick, align=center, font=\footnotesize, inner sep=5pt},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, color=umpBlue}
+  ]
+    \node[fstep] (u) {1. Réception \texttt{multipart/form-data} + Rate Limiter (120 req/min)};
+    \node[fstep, below=of u] (v) {2. Validation : extension, taille max, Magic Bytes (64 octets), SHA-256};
+    \node[err, right=1.1cm of v, text width=3.3cm] (e400) {Rejet immédiat\\(\texttt{HTTP 400 / 413})};
+    \node[fstep, below=of v] (tmp) {3. Écriture éphémère UUID (\texttt{ephemeral\_media\_file})};
+    \node[dec, below=0.6cm of tmp] (chk) {Checkpoint \texttt{best\_model.pth} présent ?};
+
+    \node[ok, below left=0.8cm and 0.1cm of chk, text width=4.6cm] (prod) {
+      \textbf{Mode Production (Inférence réelle)}\\
+      Prétraitement OpenCV/Librosa\\
+      + Inférence PyTorch (\texttt{sigmoid})\\
+      \texttt{production\_trained\_model}
+    };
+
+    \node[dec, below right=0.8cm and 0.1cm of chk] (dev) {Mode Dev (\texttt{mock=true}) ?};
+    \node[err, right=0.9cm of dev, text width=3.2cm] (e503) {\texttt{HTTP 503}\\Modèle non entraîné\\(aucun score fabriqué)};
+    \node[fstep, below=0.7cm of dev, minimum width=4.5cm, fill=orange!10] (sim) {
+      \textbf{Mode Développement}\\
+      Prétraitement réel OpenCV/Librosa\\
+      Score neutre 50,0\,\% (\texttt{UNCERTAIN})\\
+      \texttt{development\_simulated}
+    };
+
+    \node[fstep, below=2.6cm of chk, minimum width=10.5cm] (save) {
+      4. Purge garantie du fichier temporaire (\texttt{finally}) $\rightarrow$ Persistance métadonnées SQLite $\rightarrow$ Réponse \texttt{HTTP 201}
+    };
+
+    \draw[arr] (u) -- (v);
+    \draw[arr] (v) -- node[above, font=\scriptsize] {Invalide} (e400);
+    \draw[arr] (v) -- node[right, font=\scriptsize] {Valide} (tmp);
+    \draw[arr] (tmp) -- (chk);
+    \draw[arr] (chk) -| node[above left, font=\scriptsize] {Oui} (prod);
+    \draw[arr] (chk) -| node[above right, font=\scriptsize] {Non} (dev);
+    \draw[arr] (dev) -- node[above, font=\scriptsize] {Non} (e503);
+    \draw[arr] (dev) -- node[right, font=\scriptsize] {Oui} (sim);
+    \draw[arr] (prod.south) |- (save.west);
+    \draw[arr] (sim.south) -- (sim.south |- save.north);
+  \end{tikzpicture}%
+  }
+  \caption{Flux de traitement sécurisé d'un fichier média et séparation entre Mode Production et Mode Développement.}
+  \label{fig:flux-analyse}
+\end{figure}
+
+\section{Modèle de données}
+
+La persistance relationnelle repose sur SQLite via SQLAlchemy~2.0 (\texttt{backend/\allowbreak app/\allowbreak models/\allowbreak entities.py}) et se compose de deux tables principales :
+\begin{itemize}
+  \item \textbf{\texttt{analyses} (\texttt{AnalysisRecord}) :} identifiant UUID (\texttt{id}), nom assaini (\texttt{filename}), modalité (\texttt{media\_type} indexée), type MIME détecté, taille en octets, empreinte \texttt{file\_sha256} (indexée), verdict (\texttt{prediction\_label} indexé), score de suspicion (\([0, 100]\)), confiance, seuils d'incertitude appliqués, identifiant du modèle (\texttt{model\_id}), mode d'inférence (\texttt{inference\_mode}), durée de traitement en millisecondes, champ JSON \texttt{details\_json} (métriques forensiques, constatations, aperçus Base64) et horodatage UTC (\texttt{created\_at}).
+  \item \textbf{\texttt{system\_settings} (\texttt{SystemSettingRecord}) :} table clé-valeur JSON stockant la configuration active sous la clé \texttt{runtime\_config} (modèles visuel et audio par défaut, seuils d'incertitude bas et haut, nombre maximal de trames vidéo et indicateur \texttt{allow\_mock\_inference}).
+\end{itemize}
+
+% ============================================================================
+% CHAPITRE 5 : TECHNOLOGIES UTILISÉES
+% ============================================================================
+\chapter{Technologies utilisées}
+
+Le tableau~\ref{tab:stack} recense l'ensemble des technologies utilisées dans les fichiers \texttt{requirements.txt}, \texttt{frontend/package.json} et \texttt{docker-compose.yml}, ainsi que leur rôle effectif dans le projet.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Pile technologique de la plateforme DeepGuard AI et rôle effectif de chaque composant.}
+  \label{tab:stack}
+  \small
+  \begin{tabularx}{\textwidth}{p{2.1cm} p{4.2cm} X}
+    \toprule
+    \textbf{Couche} & \textbf{Technologie} & \textbf{Rôle réel dans le projet} \\
+    \midrule
+    \textbf{Frontend}
+      & React 18.3 + TypeScript 5.6 & Application monopage (SPA) typée structurée en 7 pages et composants réutilisables (\texttt{SuspicionGauge}, \texttt{VerdictBadge}). \\
+      & Vite 5.4 & Serveur de développement (port 5173 avec proxy \texttt{/api} vers \texttt{127.0.0.1:8000}) et bundler de production. \\
+      & Tailwind CSS 3.4 & Stylisation de l'interface sombre orientée opérations cybersécurité. \\
+      & React Router 6.28 & Routage côté client entre les 8 entrées de navigation et les pages de résultats. \\
+      & Recharts 2.13 + Lucide React & Visualisation des distributions, comparaisons de modèles, profils spectraux et icônes vectorielles. \\
+    \midrule
+    \textbf{Backend}
+      & FastAPI ($\ge 0.115$) + Uvicorn & API REST asynchrone v1 (\texttt{/api/v1/*}), documentation Swagger (\texttt{/docs}) et ReDoc (\texttt{/redoc}). \\
+      & Pydantic v2 + pydantic-settings & Validation des schémas de requête/réponse et chargement typé des variables d'environnement (\texttt{.env}). \\
+      & SQLAlchemy 2.0 + Alembic & ORM déclaratif sur SQLite (\texttt{backend/deepguard.db}) et gestion des migrations. \\
+      & \texttt{python-multipart} & Réception des fichiers multimédias encodés en \texttt{multipart/form-data}. \\
+    \midrule
+    \textbf{IA \& Signal}
+      & PyTorch / Torchvision / Torchaudio & Définition, entraînement, évaluation et inférence des modèles (\texttt{EfficientNet-B0}, \texttt{ResNet-50}, \texttt{SpecCNN-2D}, \texttt{AudioResNet-1D}) \cite{paszke2019pytorch}. \\
+      & OpenCV + Pillow + NumPy & Détection faciale (cascade de Haar \cite{viola2001rapid}), extraction de trames vidéo, calcul ELA et DCT 2D. \\
+      & Librosa + SoundFile + SciPy & Décodage audio, rééchantillonnage 16\,kHz, spectrogrammes Log-Mel, MFCC et indicateurs acoustiques \cite{mcfee2015librosa}. \\
+      & Scikit-learn & Calcul des métriques d'évaluation (exactitude, précision, rappel, F1, ROC-AUC et matrice de confusion). \\
+    \midrule
+    \textbf{Tests \& Ops}
+      & Pytest + HTTPX + Vitest + RTL & Suites de tests automatisés backend/sécurité, pipelines ML, préparation Kaggle et composants React. \\
+      & Docker + Docker Compose + Nginx & Conteneurisation du backend Python 3.11 (avec \texttt{ffmpeg} et \texttt{libsndfile1}) et du frontend servi par Nginx. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ============================================================================
+% CHAPITRE 6 : IMPLÉMENTATION
+% ============================================================================
+\chapter{Implémentation}
+
+\section{Interface utilisateur React / TypeScript}
+
+L'application frontend (\texttt{frontend/src/}) repose sur un gabarit persistant \texttt{Dashboard\allowbreak Layout.tsx} comportant une barre latérale de 8~entrées de navigation (\textit{Dashboard}, \textit{Image Detection}, \textit{Video Detection}, \textit{Audio Detection}, \textit{Analysis History}, \textit{Model Evaluation}, \textit{Model Status} et \textit{Settings}) et un avertissement probabiliste permanent en pied de menu. Le routage défini dans \texttt{App.tsx} relie ces entrées à 7~composants de pages :
+\begin{itemize}
+  \item \textbf{\texttt{DashboardPage} (\texttt{/}) :} affiche les indicateurs agrégés depuis SQLite, les graphiques Recharts (répartition par modalité et par verdict), la synthèse des modèles évalués, les 8~analyses les plus récentes et un bouton \textit{Run Live Sample Suite} exécutant un jeu d'échantillons synthétiques en mode \texttt{mock=true}.
+  \item \textbf{\texttt{DetectionCenterPage} (\texttt{/detect} et \texttt{/detect/:modalityParam}) :} gère la sélection de modalité (Image, Vidéo, Audio), le glisser-déposer de fichiers avec validation côté client de l'extension et de la taille (15, 100 ou 30\,Mo), le choix de l'architecture neuronale et la bascule vers le mode simulé.
+  \item \textbf{\texttt{AnalysisResultsPage} (\texttt{/results/:id}) :} présente la jauge semi-circulaire \texttt{SuspicionGauge}, le badge \texttt{VerdictBadge}, les métadonnées cryptographiques (SHA-256, taille, durée), les visualisations forensiques (visage recadré, carte thermique ELA, chronologie vidéo avec horodatages suspects, spectrogramme Mel) et l'export JSON du rapport.
+  \item \textbf{\texttt{AnalysisHistoryPage} (\texttt{/history}) :} fournit le journal d'audit paginé (10~éléments par page) avec recherche sur le nom de fichier, le SHA-256 ou le modèle, filtres par modalité/verdict, tri et suppression.
+  \item \textbf{\texttt{ModelEvaluationPage} (\texttt{/evaluation}) :} consomme \texttt{/api/v1/models/evaluation} avec \texttt{cache: "no-store"}, sélectionne automatiquement le modèle évalué le plus récemment, affiche un histogramme comparatif et la matrice de confusion à 4~quadrants ($TN, FP, FN, TP$), ou un panneau d'information explicite si aucun rapport n'est disponible.
+  \item \textbf{\texttt{ModelStatusPage} (\texttt{/models-status}) :} interroge \texttt{/api/v1/models/status} pour afficher le statut de chaque détecteur (\texttt{Trained} ou \texttt{Not trained}), le chemin de checkpoint attendu, le périphérique (\texttt{cpu}/\texttt{cuda}) et un bouton de bascule entre Mode Production et Mode Développement.
+  \item \textbf{\texttt{SettingsPage} (\texttt{/settings}) :} permet d'ajuster et de sauvegarder les modèles par défaut, la bande d'incertitude (\([10, 49]\) pour le seuil bas et \([51, 90]\) pour le seuil haut) et le nombre maximal de trames vidéo (\([4, 48]\)), tout en affichant la télémétrie système (versions Python/PyTorch, OS, GPU).
+\end{itemize}
+
+L'extrait~\ref{lst:frontend-api} illustre l'envoi d'un fichier média depuis le client TypeScript vers l'API REST FastAPI.
+
+\begin{lstlisting}[language=TypeScript, caption={Appel frontend vers l'API de détection multimodale (\texttt{frontend/src/services/api.ts}, lignes 30--48).}, label={lst:frontend-api}]
+async analyzeMedia(
+  modality: MediaModality,
+  file: File,
+  options?: { model?: string; mock?: boolean }
+): Promise<AnalysisResponse> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const params = new URLSearchParams();
+  if (options?.model) params.set("model", options.model);
+  if (options?.mock) params.set("mock", "true");
+  const qs = params.toString() ? `?${params.toString()}` : "";
+
+  const res = await fetch(`${API_BASE}/detection/${modality}${qs}`, {
+    method: "POST",
+    body: formData,
+  });
+  return handleResponse<AnalysisResponse>(res);
+}
+\end{lstlisting}
+
+\section{API REST FastAPI et endpoints vérifiés}
+
+L'ensemble des routes est regroupé sous le préfixe \texttt{/api/v1} dans \texttt{backend/\allowbreak app/\allowbreak api/\allowbreak routes.py} et monté dans \texttt{backend/\allowbreak app/\allowbreak main.py} avec initialisation automatique des tables SQLite et chargement initial des modèles via le gestionnaire de cycle de vie \texttt{lifespan}. Le tableau~\ref{tab:api-endpoints} recense les endpoints effectivement implémentés.
+
+\begin{table}[H]
+  \centering
+  \caption{Endpoints REST v1 implémentés dans \texttt{backend/app/api/routes.py}.}
+  \label{tab:api-endpoints}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{p{1.45cm} p{5.35cm} X}
+    \toprule
+    \textbf{Méthode} & \textbf{Route} & \textbf{Rôle et codes de réponse principaux} \\
+    \midrule
+    \texttt{POST} & \texttt{/api/v1/detection/image} & Analyse d'une image (\texttt{model}, \texttt{mock}). Retourne \texttt{201}, \texttt{400}, \texttt{413}, \texttt{422} ou \texttt{503}. \\
+    \texttt{POST} & \texttt{/api/v1/detection/video} & Analyse multi-trames d'une vidéo (\texttt{model}, \texttt{mock}). Retourne \texttt{201}, \texttt{400}, \texttt{413}, \texttt{422} ou \texttt{503}. \\
+    \texttt{POST} & \texttt{/api/v1/detection/audio} & Analyse vocale sur spectrogramme Mel (\texttt{model}, \texttt{mock}). Retourne \texttt{201}, \texttt{400}, \texttt{413}, \texttt{422} ou \texttt{503}. \\
+    \texttt{GET} & \texttt{/api/v1/models/status} & État d'entraînement, disponibilité des checkpoints, GPU CUDA et mode actif (alias \texttt{/api/v1/models}). \\
+    \texttt{GET} & \texttt{/api/v1/models/evaluation} & Métriques mesurées chargées depuis \texttt{models/*/evaluation\_metrics.json} (en-têtes anti-cache \texttt{no-store}). \\
+    \texttt{GET} & \texttt{/api/v1/analyses} & Liste paginée avec recherche (\texttt{search}), filtres (\texttt{media\_type}, \texttt{prediction\_label}) et tri. \\
+    \texttt{GET} & \texttt{/api/v1/analyses/\{id\}} & Détail complet d'une analyse et de ses visualisations Base64 (\texttt{404} si absente). \\
+    \texttt{DELETE} & \texttt{/api/v1/analyses/\{id\}} & Suppression d'un enregistrement d'historique. \\
+    \texttt{GET} & \texttt{/api/v1/dashboard/stats} & Compteurs globaux, distributions et synthèse des performances (en-têtes \texttt{no-store}). \\
+    \texttt{GET/PUT} & \texttt{/api/v1/settings} & Lecture et mise à jour des paramètres d'inférence et télémétrie système. \\
+    \texttt{GET} & \texttt{/api/v1/health} & Contrôle de santé du service et disponibilité des checkpoints. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+L'extrait~\ref{lst:route-image} présente le début de l'endpoint \texttt{POST /api/v1/detection/image}, montrant l'enchaînement entre la validation binaire, le stockage éphémère et la traduction de \texttt{ModelNotTrainedError} en \texttt{HTTP 503}.
+
+\begin{lstlisting}[language=Python, caption={Endpoint de détection d'image avec gestion explicite de l'absence de modèle (\texttt{backend/app/api/routes.py}, lignes 52--84).}, label={lst:route-image}]
+@router.post("/detection/image", response_model=AnalysisResponse,
+             status_code=status.HTTP_201_CREATED)
+async def detect_deepfake_image(
+    file: UploadFile = File(...),
+    model: Optional[Literal["efficientnet_b0", "resnet50"]] = Query(default=None),
+    mock: bool = Query(default=False),
+    db: Session = Depends(get_db),
+) -> AnalysisResponse:
+    content, safe_name, mime_type, sha256_hex = await validate_and_read_upload(
+        file, modality="image", max_size_mb=settings.MAX_IMAGE_SIZE_MB
+    )
+    suffix = Path(safe_name).suffix or ".png"
+    try:
+        with ephemeral_media_file(content, suffix=suffix) as temp_path:
+            result = detection_service.analyze_image(
+                image_path=temp_path, db=db, model_override=model, use_mock=mock
+            )
+    except ModelNotTrainedError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)
+        ) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+\end{lstlisting}
+
+\section{Pipelines de prétraitement et architectures ML}
+
+Le répertoire \texttt{ml/} regroupe trois modules autonomes (\texttt{image}, \texttt{video}, \texttt{audio}) partageant une structure uniforme (\texttt{dataset.py}, \texttt{preprocessing.py}, \texttt{model.py}, \texttt{train.py}, \texttt{evaluate.py}, \texttt{inference.py} et \texttt{config.yaml}), complétée par \texttt{models.py} pour la définition des architectures dans \texttt{ml/image/} et \texttt{ml/audio/}.
+
+\subsection{Pipeline Image (\texttt{ml/image/})}
+
+Le prétraitement implémenté dans \texttt{ml/image/dataset.py} (réexporté par \texttt{ml/image/\allowbreak preprocessing.py}) exécute :
+\begin{enumerate}
+  \item \textbf{Détection et recadrage facial :} localisation du visage principal via la cascade de Haar OpenCV (\texttt{haarcascade\_frontalface\_default.xml}) avec une marge contextuelle de 22\,\% (\texttt{margin\_ratio=0.22}), ou recadrage central à 70\,\% en cas d'échec de la cascade.
+  \item \textbf{Redimensionnement et normalisation :} passage en \(224 \times 224\) pixels et normalisation standard ImageNet.
+  \item \textbf{Extraction d'un vecteur forensique 8D :} moyenne, écart-type et 95\textsuperscript{e} centile du résidu ELA (recompression JPEG à qualité 90), anomalie de couture périphérique par Laplacien (anneau de fusion vs noyau central), ratio énergétique haute fréquence en DCT~2D, netteté Laplacienne, décorrélation chromatique des gradients de Sobel RGB et résidu de bruit spatial passe-haut.
+\end{enumerate}
+
+Deux architectures hybrides sont implémentées dans \texttt{ml/image/models.py} (et réexportées par \texttt{ml/image/model.py} avec le chargeur de checkpoints) : \texttt{DeepfakeEfficientNetB0} et \texttt{DeepfakeResNet50}. Chacune projette les caractéristiques du \textit{backbone} CNN vers 32~dimensions, encode le vecteur forensique 8D via une branche MLP à 32~dimensions, concatène les deux représentations (64~dimensions) et produit un logit binaire converti en probabilité par fonction sigmoïde.
+
+\subsection{Pipeline Vidéo (\texttt{ml/video/})}
+
+Le module \texttt{ml/video/preprocessing.py} utilise \texttt{cv2.VideoCapture} pour vérifier la lisibilité du flux et sa durée (plafonnée à 180\,s), puis échantillonne uniformément jusqu'à \texttt{max\_frames} trames (16 par défaut). Chaque trame subit ensuite l'extraction faciale par cascade de Haar et le calcul des descripteurs forensiques 8D du pipeline image. Le détecteur \texttt{VideoDeepfakeDetector} charge \texttt{models/video/best\_model.pth} (avec repli optionnel vers \texttt{models/image/best\_model.pth} si présent), évalue chaque trame, agrège les scores par moyenne et identifie les horodatages suspects (\texttt{suspicious\_timestamps}).
+
+\subsection{Pipeline Audio (\texttt{ml/audio/})}
+
+Le module \texttt{ml/audio/preprocessing.py} standardise chaque enregistrement via Librosa à \textbf{16\,000\,Hz en mono} (durée maximale 120\,s), applique une normalisation d'amplitude crête et ajuste la fenêtre d'analyse à exactement \textbf{4{,}0 secondes (64\,000 échantillons)} par répétition (\textit{tiling}, notamment pour les clips de 2\,s du jeu Fake-or-Real) ou recadrage centré. Deux représentations complémentaires sont extraites :
+\begin{itemize}
+  \item un \textbf{spectrogramme Log-Mel 2D} de forme \((1, 64, 251)\) (\texttt{n\_fft=1024}, \texttt{hop\_length=256}, 64~bandes Mel normalisées entre \([-80, 0]\)\,dB vers \([0, 1]\)) ;
+  \item un \textbf{vecteur acoustique 10D} combinant platitude spectrale (moyenne/écart-type), centroïde spectral normalisé, ratio d'énergie haute fréquence des vocodeurs, coefficient de variation de l'enveloppe RMS, écart-type temporel et flux delta des 20~MFCC, ainsi que le taux de passage par zéro (ZCR).
+\end{itemize}
+
+Deux architectures sont implémentées dans \texttt{ml/audio/models.py} (et réexportées par \texttt{ml/audio/model.py} avec le chargeur de checkpoints) : \textbf{\texttt{SpecCNN2D}} (trois blocs \texttt{Conv2d}--BatchNorm--SiLU--MaxPool2d suivis d'un pooling adaptatif et fusionnés avec la branche MLP 10D) et \textbf{\texttt{AudioResNet1D}} (blocs résiduels 1D opérant sur les 64~bandes fréquentielles au cours des 251~pas de temps, fusionnés avec la branche 10D). L'entraînement (\texttt{ml/audio/train.py}) supporte en outre le masquage \textit{SpecAugment} \cite{park2019specaugment} et le lissage d'étiquettes.
+
+L'extrait~\ref{lst:ela-forensic} montre le calcul effectif de la carte ELA et de l'anomalie de couture périphérique dans le pipeline image.
+
+\begin{lstlisting}[language=Python, caption={Calcul ELA et détection d'anomalie de couture faciale (\texttt{ml/image/dataset.py}, lignes 97--146).}, label={lst:ela-forensic}]
+def compute_ela_map(rgb_image: np.ndarray, quality: int = 90) -> np.ndarray:
+    pil_img = Image.fromarray(rgb_image)
+    buffer = io.BytesIO()
+    pil_img.save(buffer, format="JPEG", quality=quality)
+    buffer.seek(0)
+    recompressed = np.array(Image.open(buffer).convert("RGB"), dtype=np.float32)
+    return np.abs(rgb_image.astype(np.float32) - recompressed)
+
+# Extrait de extract_visual_forensic_features(rgb_face):
+ela_diff = compute_ela_map(resized, quality=90)
+ela_gray = np.mean(ela_diff, axis=2) / 255.0
+ela_mean = float(np.mean(ela_gray) * 20.0)
+ela_std  = float(np.std(ela_gray) * 20.0)
+ela_p95  = float(np.percentile(ela_gray, 95) * 20.0)
+
+lap = np.abs(cv2.Laplacian(gray, cv2.CV_32F, ksize=3))
+inner_mask = np.zeros_like(gray, dtype=bool); inner_mask[56:168, 56:168] = True
+ring_mask  = np.zeros_like(gray, dtype=bool); ring_mask[24:200, 24:200] = True
+ring_mask[inner_mask] = False
+boundary_seam_anomaly = float(np.clip(
+    (np.mean(lap[ring_mask]) + 1e-6) / (np.mean(lap[inner_mask]) + 1e-6), 0.0, 4.0
+) / 2.0)
+\end{lstlisting}
+
+\section{État des modèles, inférence réelle et mode simulé}
+
+Il convient de distinguer quatre aspects opérationnels du cycle de vie des modèles :
+\begin{enumerate}
+  \item \textbf{Fonctionnalités applicatives implémentées :} l'intégralité du frontend React, du backend FastAPI, des contrôles de sécurité, de la base SQLite et des pipelines ML (prétraitement, architectures, entraînement, évaluation, inférence) est opérationnelle dans le code source.
+  \item \textbf{État local du répertoire \texttt{models/} :} les poids entraînés (\texttt{best\_model.pth}), les fichiers de configuration (\texttt{config.yaml}), l'historique d'entraînement (\texttt{training\_metrics.json}) et les métriques d'évaluation mesurées (\texttt{evaluation\_metrics.json}) sont disponibles localement pour \texttt{image}, \texttt{image\_resnet50}, \texttt{video} et \texttt{audio} (ainsi que pour les essais de diagnostic \texttt{audio\_C}, \texttt{audio\_D} et \texttt{audio\_run1}). En raison de leur taille binaire, les fichiers \texttt{models/**/*.pth} sont exclus du suivi Git via \texttt{.gitignore} et transmis par archive séparée selon la procédure décrite dans \texttt{docs/\allowbreak INTEGRATION\_HANDOVER.md}.
+  \item \textbf{Inférence réelle (Mode Production) :} dès lors que les fichiers \texttt{best\_model.pth} des dossiers \texttt{models/image/}, \texttt{models/\allowbreak image\_resnet50/}, \texttt{models/video/} et \texttt{models/audio/} sont présents localement (ou référencés via \texttt{IMAGE\_\allowbreak CHECKPOINT\_PATH}, \texttt{VIDEO\_\allowbreak CHECKPOINT\_PATH}, \texttt{AUDIO\_\allowbreak CHECKPOINT\_PATH}), \texttt{DetectionService} valide et charge les poids PyTorch pour exécuter l'inférence réelle (\texttt{inference\_mode = "production\_\allowbreak trained\_model"}). Si ces poids manquent sur un nouvel environnement, l'API retourne systématiquement \texttt{HTTP 503 Service Unavailable} et la page \texttt{/models-status} affiche \texttt{Not trained}, sans jamais fabriquer de scores.
+  \item \textbf{Mode simulé de développement :} activable par paramètre \texttt{?mock=true} ou via \texttt{/settings} (\texttt{allow\_mock\_\allowbreak inference = true}), il exécute \emph{réellement} la validation binaire, le recadrage facial OpenCV, le calcul ELA, l'extraction de trames vidéo et le spectrogramme Librosa, mais retourne un score neutre fixé à 50{,}0\,\% (\texttt{UNCERTAIN}) estampillé \texttt{development\_simulated} afin de tester l'interface de bout en bout sans jamais tromper l'utilisateur.
+\end{enumerate}
+
+\section{Déploiement local et conteneurisation Docker}
+
+Le projet documente deux modes d'exécution :
+\begin{itemize}
+  \item \textbf{Exécution locale (PowerShell) :} lancement du backend via \texttt{\$env:PYTHONPATH = "."; python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload} et du frontend via \texttt{cd frontend; npm install; npm run dev} (port~5173, redirigeant \texttt{/api} vers le port~8000 via \texttt{vite.config.ts}).
+  \item \textbf{Exécution conteneurisée (\texttt{docker-compose.yml}) :} orchestre deux services : \texttt{deepguard-backend} (image \texttt{python:3.11-slim} avec \texttt{ffmpeg}, \texttt{libsndfile1}, montage du volume \texttt{./models:/app/models} et \textit{healthcheck} sur \texttt{/api/v1/health}) et \texttt{deepguard-frontend} (build multi-étape \texttt{node:20-alpine} servi par \texttt{nginx:stable-alpine} exposé sur le port~5173).
+\end{itemize}
+
+% ============================================================================
+% CHAPITRE 7 : SÉCURITÉ ET CONFIDENTIALITÉ
+% ============================================================================
+\chapter{Sécurité et confidentialité}
+
+Les contrôles de sécurité décrits ci-dessous ont tous été vérifiés directement dans \texttt{backend/\allowbreak app/\allowbreak core/\allowbreak security.py}, \texttt{backend/\allowbreak app/\allowbreak core/\allowbreak config.py} et \texttt{backend/\allowbreak app/\allowbreak main.py}.
+
+\section{Validation multicouche des fichiers téléversés}
+
+Chaque téléversement sur \texttt{/api/v1/detection/\{image,video,audio\}} passe par \texttt{validate\_and\_read\_upload} qui applique quatre vérifications séquentielles inspirées des recommandations OWASP \cite{owasp2023upload} :
+\begin{enumerate}
+  \item \textbf{Assainissement du nom de fichier (\texttt{sanitize\_filename}) :} suppression des séparateurs de chemins POSIX et Windows (\texttt{/} et \texttt{\textbackslash}), élimination des octets nuls (\texttt{\textbackslash x00}), remplacement des caractères non autorisés hors \texttt{[A-Za-z0-9.\_-]}, réduction des séquences \texttt{..} contre le \textit{Path Traversal} et troncature à 120~caractères.
+  \item \textbf{Liste blanche d'extensions :} \texttt{.png, .jpg, .jpeg, .webp, .bmp} pour les images ; \texttt{.mp4, .avi, .mov} pour les vidéos ; \texttt{.wav, .mp3, .flac, .ogg} pour l'audio. Toute autre extension déclenche un rejet \texttt{HTTP 400}.
+  \item \textbf{Plafonnement strict de taille :} lecture bornée à \texttt{max\_bytes + 1} afin d'éviter l'épuisement mémoire : \textbf{15\,Mo} pour les images, \textbf{100\,Mo} pour les vidéos et \textbf{30\,Mo} pour l'audio (rejet \texttt{HTTP 413} en cas de dépassement, \texttt{HTTP 400} si le fichier est vide).
+  \item \textbf{Inspection des signatures binaires (\texttt{verify\_magic\_bytes}) :} analyse des \textbf{64 premiers octets} (\texttt{content[:64]}) pour bloquer immédiatement les en-têtes dangereux (\texttt{MZ} pour PE Windows, \texttt{\textbackslash x7fELF} pour binaires Linux, \texttt{\#!/}, \texttt{<?php}, \texttt{<script}, \texttt{<!DOCTYPE html}) et confirmer la signature réelle du conteneur média (PNG, JPEG, WebP, BMP, atomes MP4/MOV \texttt{ftyp}/\texttt{moov}, AVI, WAV, MP3 \texttt{ID3}/trame MPEG, FLAC, OGG).
+\end{enumerate}
+
+L'extrait~\ref{lst:security-magic} présente un extrait vérifié de ces fonctions de validation.
+
+\begin{lstlisting}[language=Python, caption={Assainissement des noms de fichiers et vérification des signatures binaires (\texttt{backend/app/core/security.py}, lignes 45--83).}, label={lst:security-magic}]
+def sanitize_filename(filename: str) -> str:
+    if not filename:
+        return "unnamed_upload"
+    clean = filename.replace("\\", "/").split("/")[-1]
+    clean = clean.replace("\x00", "")
+    clean = re.sub(r"[^A-Za-z0-9._-]", "_", clean)
+    clean = re.sub(r"\.{2,}", ".", clean).lstrip(".")
+    return clean[:120] or "sanitized_file"
+
+def verify_magic_bytes(header: bytes, modality: MediaModality) -> Tuple[bool, str]:
+    if len(header) < 12:
+        return False, "File is too small or truncated to contain a valid media header."
+    for bad_sig in FORBIDDEN_SIGNATURES:
+        if header.startswith(bad_sig) or bad_sig in header[:64]:
+            return False, "Security Violation: Executable or script signature detected in upload."
+    if modality == "image":
+        if header.startswith(b"\x89PNG\r\n\x1a\n"): return True, "image/png"
+        if header.startswith(b"\xff\xd8\xff"):      return True, "image/jpeg"
+        if header[:4] == b"RIFF" and header[8:12] == b"WEBP": return True, "image/webp"
+        if header.startswith(b"BM"):                return True, "image/bmp"
+        return False, "Invalid image file signature (expected PNG, JPEG, WEBP, or BMP magic bytes)."
+\end{lstlisting}
+
+\section{Limitation de débit, en-têtes HTTP et confidentialité}
+
+\begin{itemize}
+  \item \textbf{Limitation de débit (\texttt{RateLimitMiddleware}) :} middleware Starlette à fenêtre glissante en mémoire (60\,secondes) limitant chaque adresse IP cliente à \textbf{120~requêtes par minute} (\texttt{RATE\_LIMIT\_PER\_MINUTE = 120}), retournant \texttt{HTTP 429 Too Many Requests} en cas de dépassement.
+  \item \textbf{En-têtes de durcissement HTTP :} chaque réponse HTTP enrichie par le middleware inclut \texttt{X-Content-Type-Options: nosniff}, \texttt{X-Frame-Options: DENY} et \texttt{Referrer-Policy: strict-origin-when-cross-origin}.
+  \item \textbf{Stockage éphémère et traçabilité cryptographique :} le gestionnaire de contexte \texttt{ephemeral\_media\_file} écrit les octets validés dans un répertoire temporaire dédié (\texttt{deepguard\_ephemeral/dg\_<uuid><ext>}) et garantit sa suppression dans un bloc \texttt{finally}. Seule l'empreinte \textbf{SHA-256} (\texttt{hashlib.sha256}) et les métadonnées d'analyse sont persistées en base de données, limitant l'exposition de données biométriques brutes.
+\end{itemize}
+
+% ============================================================================
+% CHAPITRE 8 : JEUX DE DONNÉES ET PROTOCOLE EXPÉRIMENTAL
+% ============================================================================
+\chapter{Jeux de données et protocole expérimental}
+
+\section{Justification du choix des jeux de données}
+
+La littérature de référence en détection de médias synthétiques s'appuie sur des corpus académiques volumineux : FaceForensics++ \cite{rossler2019faceforensics}, le \textit{DeepFake Detection Challenge} (DFDC) \cite{dolhansky2020dfdc} et ASVspoof~2019/2021 \cite{todisco2019asvspoof,yamagishi2021asvspoof}. Toutefois, l'exploitation directe de ces sources officielles s'est heurtée à des contraintes d'accès, de volume et de capacité de calcul sur un poste individuel (budget maximal de 10~heures d'entraînement) :
+\begin{itemize}
+  \item \textbf{FaceForensics++ officiel :} l'accès requiert la soumission et la validation d'un formulaire d'accord de recherche pour obtenir le script de téléchargement officiel.
+  \item \textbf{DFDC :} la distribution officielle passe par AWS ou Kaggle pour un volume supérieur à 18\,Go (jusqu'à plusieurs centaines de gigaoctets pour le corpus complet), incompatible avec nos contraintes de stockage et de bande passante.
+  \item \textbf{ASVspoof~2019/2021 :} les archives atteignent environ 25\,Go et nécessitent une préparation spécifique hors de notre enveloppe temps/disque.
+\end{itemize}
+
+Nous avons donc retenu trois corpus publics accessibles via Kaggle, sous-échantillonnés afin de rester compatibles avec un entraînement local reproductible sous contrainte de 10~heures :
+\begin{enumerate}
+  \item \textbf{Modalité Image :} \textit{140k Real and Fake Faces} (\texttt{xhlulu}) \cite{kaggle140k}, copie Kaggle de 3,75\,Go (distincte de la source officielle), composée de 70\,000 visages réels issus de Flickr et de 70\,000 visages générés par StyleGAN \cite{karras2019stylegan}.
+  \item \textbf{Modalité Vidéo :} copie Kaggle de FaceForensics++ \cite{rossler2019faceforensics} en compression H.264 \texttt{c23} ($\approx 18$\,Go) (\textcolor{red}{À COMPLÉTER : auteur, URL exacte et date d'accès de la copie Kaggle FF++ c23}), lue directement dans un notebook Kaggle afin d'extraire les visages sans téléchargement complet de l'archive vidéo.
+  \item \textbf{Modalité Audio :} \textit{The Fake-or-Real Dataset} (\texttt{mohammedabdeldayem}) \cite{kagglefor,reimao2019for}, en version \texttt{for-2seconds} (clips de 2\,s ; le corpus complet totalisant environ 17--18\,Go sur plusieurs variantes), dont un sous-ensemble de 651\,Mo (archive zip) a été extrait depuis un notebook Kaggle.
+\end{enumerate}
+
+\noindent\textbf{Transparence sur la séparation par identité :} ni \textit{140k Real and Fake Faces} ni \textit{Fake-or-Real} ne fournissent d'identifiant de personne ou de locuteur. Par conséquent, les évaluations sur ces deux modalités portent sur le \textbf{jeu de test officiel du dataset, avec séparation par identité non vérifiable}. Dans l'interface frontend (\texttt{frontend/src/pages/ModelEvaluationPage.tsx}), le sous-titre mentionnant actuellement « \textit{held-out identity-disjoint test set} » est donc inexact pour ces jeux de données et devra être corrigé dans le code applicatif.
+
+\section{Matériel et protocole d'entraînement commun}
+
+L'ensemble des entraînements et des évaluations a été exécuté sur un poste Windows~11 équipé d'un processeur graphique \textbf{NVIDIA GeForce RTX~4060~Ti (8\,Go de VRAM)}, sous PyTorch avec accélération CUDA \cite{paszke2019pytorch}, précision mixte automatique (AMP) et 6~processus de chargement (\texttt{workers = 6}). Plusieurs optimisations ont été appliquées dans \texttt{ml/image/train.py}, \texttt{ml/video/train.py} et \texttt{ml/audio/train.py} :
+\begin{itemize}
+  \item \textbf{Mise en cache du détecteur facial :} la cascade de Haar OpenCV est chargée une seule fois par processus travailleur (\texttt{\_CASCADE\_CACHE}) au lieu d'être réinstanciée à chaque image.
+  \item \textbf{Chargement multi-processus sous Windows :} \texttt{DataLoader} utilise 6~workers persistants (\texttt{prefetch\_factor = 4}), avec \texttt{pin\_memory = False} car l'activation de la mémoire épinglée déclenchait l'erreur CUDA « \textit{resource already mapped} » sous Windows.
+  \item \textbf{Optimisation et régularisation :} optimiseur \texttt{AdamW}, ordonnanceur de taux d'apprentissage cosinus (\texttt{CosineAnnealingLR}), fonction de perte \texttt{BCEWithLogitsLoss}, graine aléatoire fixée à \textbf{42}, arrêt anticipé (\textit{early stopping}) sur la perte de validation (\texttt{val\_loss}, patience~3 pour image et vidéo) et sélection du meilleur checkpoint selon la \texttt{val\_loss} minimale.
+\end{itemize}
+
+\section{Protocoles détaillés par modalité}
+
+Les tableaux~\ref{tab:proto-image}, \ref{tab:proto-video} et~\ref{tab:proto-audio} synthétisent pour chaque modalité les caractéristiques des jeux de données, les hyperparamètres configurés dans \texttt{ml/configs/*.yaml} (ainsi que les paramètres passés en ligne de commande lors des exécutions) et les résultats de validation enregistrés dans \texttt{models/*/training\_metrics.json}.
+
+\begin{table}[H]
+  \centering
+  \caption[Protocole expérimental — Modalité Image]{Protocole expérimental et hyperparamètres retenus pour la modalité Image.}
+  \label{tab:proto-image}
+  \small
+  \begin{tabularx}{\textwidth}{p{4.3cm} X}
+    \toprule
+    \textbf{Paramètre} & \textbf{Valeur / Spécification (Image)} \\
+    \midrule
+    Source & Kaggle « 140k Real and Fake Faces » (\texttt{xhlulu}) \cite{kaggle140k} — \textcolor{red}{À COMPLÉTER : date exacte d'accès} \\
+    Version et taille complète & Copie Kaggle (3,75\,Go), 70\,000 visages réels (Flickr) + 70\,000 visages StyleGAN \cite{karras2019stylegan} \\
+    Sous-ensemble utilisé & \texttt{--limit-per-class 4000} : \textit{train} 8\,000 (4\,000/4\,000), \textit{val} 3\,000 tirées au hasard (sur 8\,000), \textit{test} 8\,000 (4\,000/4\,000) \\
+    Équilibre des classes & Strictement équilibré (50\,\% réel / 50\,\% faux dans chaque partition) \\
+    Méthode de split & Partitions d'origine (\texttt{train}/\texttt{valid}/\texttt{test}) conservées \\
+    Identifiants disponibles & Non (aucun identifiant de personne fourni) \\
+    Modèles entraînés & \texttt{DeepfakeEfficientNetB0} (\texttt{models/image/}) et \texttt{DeepfakeResNet50} (\texttt{models/image\_resnet50/}) \\
+    Hyperparamètres & \texttt{lr = 0,0005}, \texttt{weight\_decay = 0,0001}, \texttt{AdamW}, \texttt{CosineAnnealingLR}, \texttt{BCEWithLogitsLoss}, \texttt{batch\_size = 32} (défaut YAML 16), 15 epochs max, patience 3, graine 42, préentraîné ImageNet \\
+    Durée / Meilleur epoch / Val. Acc. & \textbf{EfficientNet-B0 :} 7,3\,min (435,27\,s), arrêt epoch 7, meilleur epoch \textbf{4} (\texttt{val\_loss} 0,0572, \texttt{val\_acc} \textbf{98,17\,\%}) ; ensuite \texttt{val\_loss} remonte (0,0661, 0,0732, 0,0786) tandis que \texttt{train\_acc} atteint 99,11\,\%. \newline \textbf{ResNet-50 :} 14,4\,min (863,18\,s), 15 epochs complets, meilleur epoch \textbf{14} (\texttt{val\_loss} 0,0452, \texttt{val\_acc} \textbf{98,60\,\%} ; \texttt{train\_acc} 99,96\,\%). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption[Protocole expérimental — Modalité Vidéo]{Protocole expérimental et hyperparamètres retenus pour la modalité Vidéo.}
+  \label{tab:proto-video}
+  \small
+  \begin{tabularx}{\textwidth}{p{4.3cm} X}
+    \toprule
+    \textbf{Paramètre} & \textbf{Valeur / Spécification (Vidéo)} \\
+    \midrule
+    Source & Copie Kaggle de FaceForensics++ \cite{rossler2019faceforensics} — \textcolor{red}{À COMPLÉTER : auteur, URL exacte et date d'accès de la copie Kaggle FF++ c23} \\
+    Version et taille complète & Compression H.264 \texttt{c23} ($\approx 18$\,Go), lue directement dans un notebook Kaggle \\
+    Extraction et sous-ensemble & 12 images de visage par vidéo (cascade de Haar OpenCV, marge 22\,\%, \(224\times 224\), JPEG qualité 92, traitement identique réel/faux). 350 paires en \textit{train} (8\,329 images : 4\,173 réelles, 4\,156 fausses), 70 en \textit{val} (1\,676 images : 837/839), 70 en \textit{test} (1\,678 images : 838/840) \\
+    Équilibre des classes & Équilibré par paires réel/faux ($\approx 50\,\% / 50\,\%$) ; faux répartis équitablement entre Deepfakes, Face2Face, FaceSwap, NeuralTextures (et FaceShifter si présent) \\
+    Méthode de split & Split \textbf{non officiel} (fichiers GitHub inaccessibles sans Internet) par composantes connexes des identifiants source/cible ($\approx 72/14/14\,\%$) : toutes les images d'une vidéo et de ses vidéos liées restent dans le même split \\
+    Identifiants disponibles & Identifiants vidéo source/cible utilisés pour le groupement ; pas d'identifiant biométrique externe \\
+    Modèle entraîné & \texttt{DeepfakeEfficientNetB0} (\texttt{models/video/}, via \texttt{ml/image/train.py} et \texttt{ml/configs/video.yaml} ; aucune autre architecture comparée) \\
+    Hyperparamètres & \texttt{lr = 0,0005}, \texttt{weight\_decay = 0,0001}, \texttt{AdamW}, \texttt{CosineAnnealingLR}, \texttt{BCEWithLogitsLoss}, \texttt{batch\_size = 32} (défaut YAML 8), 12 epochs max, patience 3, graine 42, préentraîné ImageNet \\
+    Durée / Meilleur epoch / Val. Acc. & 6,4\,min (381,79\,s), arrêt anticipé à l'epoch 6, meilleur epoch \textbf{3} (\texttt{val\_loss} 0,5775, \texttt{val\_acc} \textbf{78,70\,\%} ; \texttt{val\_acc} culmine à 80,79\,\% à l'epoch 5 avec \texttt{val\_loss} 0,5800 avant remontée à 0,6470) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption[Protocole expérimental — Modalité Audio]{Protocole expérimental et hyperparamètres retenus pour la modalité Audio.}
+  \label{tab:proto-audio}
+  \small
+  \begin{tabularx}{\textwidth}{p{4.3cm} X}
+    \toprule
+    \textbf{Paramètre} & \textbf{Valeur / Spécification (Audio)} \\
+    \midrule
+    Source & Kaggle « The Fake-or-Real Dataset » (\texttt{mohammedabdeldayem}) \cite{kagglefor,reimao2019for} — \textcolor{red}{À COMPLÉTER : date exacte d'accès} \\
+    Version et taille complète & Version \texttt{for-2seconds} (clips de 2\,s répétés pour atteindre la fenêtre de 4,0\,s du pipeline ; corpus complet $\approx 17$--18\,Go, sous-ensemble extrait en zip de 651\,Mo) \\
+    Sous-ensemble principal (\texttt{audio/}) & \textit{Train} 4\,000 réels + 4\,000 faux (tirés de 6\,978/classe), \textit{val} 1\,000 + 1\,000 (de 1\,413), \textit{test} 544 + 544 (tous les clips disponibles) \\
+    Sous-ensemble sans MP3 (\texttt{audio\_nomp3/}) & Faux sans « mp3 » dans le nom et réels en nombre égal : \textit{train} 397 + 397, \textit{val} 102 + 102, \textit{test} inchangé 544 + 544 \\
+    Équilibre et split & Classes équilibrées (50\,\% / 50\,\%) ; partitions \texttt{train}/\texttt{val}/\texttt{test} d'origine conservées \\
+    Identifiants disponibles & Non (aucun identifiant de locuteur fourni) \\
+    Modèles et hyperparamètres (\texttt{audio/}) & \texttt{SpecCNN2D} : \texttt{lr = 0,001}, \texttt{wd = 0,0001} (\texttt{ml/configs/audio.yaml}), \texttt{AdamW}, \texttt{CosineAnnealingLR}, \texttt{BCEWithLogitsLoss}, \texttt{batch\_size = 32} (défaut YAML 16), 15 epochs max, patience 3, graine 42 \\
+    Hyperparamètres (\texttt{audio\_C}, \texttt{audio\_D}) & \texttt{SpecCNN2D} (\texttt{audio\_C}) et \texttt{AudioResNet1D} (\texttt{audio\_D}) sur \texttt{audio\_nomp3} : augmentation (\textit{SpecAugment}, gain aléatoire, bruit léger, suppression du vecteur acoustique $p=0{,}3$), \texttt{label smoothing = 0,1}, \texttt{lr = 3e-4}, \texttt{wd = 1e-2}, 30 epochs max, patience 10 \\
+    Durée / Meilleur epoch / Val. Acc. & \textbf{audio (SpecCNN-2D) :} 2,3\,min (139,02\,s), arrêt epoch 7, meilleur epoch \textbf{4} (\texttt{val\_loss} 0,0100, \texttt{val\_acc} \textbf{99,60\,\%} ; instabilité aux epochs 2 et 5). \newline \textbf{audio\_C (SpecCNN-2D) :} 1,7\,min (100,09\,s), arrêt epoch 29, meilleur epoch \textbf{19} (\texttt{val\_loss} 0,0426, \texttt{val\_acc} \textbf{100,00\,\%}). \newline \textbf{audio\_D (AudioResNet-1D) :} 1,5\,min (89,23\,s), arrêt epoch 21, meilleur epoch \textbf{11} (\texttt{val\_loss} 0,0416, \texttt{val\_acc} \textbf{100,00\,\%}). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ============================================================================
+% CHAPITRE 9 : TESTS, VALIDATION, RÉSULTATS ET INTERPRÉTATION
+% ============================================================================
+\chapter{Tests, validation, résultats et interprétation}
+
+\section{Suites de tests automatisés et résultats d'exécution}
+
+La plateforme intègre trois suites de tests automatisés exécutables sans poids entraînés :
+\begin{enumerate}
+  \item \textbf{Tests ML et préparation de données (\texttt{tests/test\_ml\_pipeline.py}, \texttt{tests/test\_kaggle\_face\_preparation.py}) :} vérifient l'isolation stricte par identité (\texttt{split\_by\_identity}), le prétraitement image/vidéo/audio, le chargement de checkpoints synthétiques, la levée de \texttt{ModelNotTrainedError} et l'import Kaggle borné en mémoire.
+  \item \textbf{Tests API et sécurité (\texttt{backend/tests/test\_api\_and\_security.py}) :} vérifient les endpoints \texttt{/health} et \texttt{/models/status}, l'assainissement de \texttt{../../etc/passwd\textbackslash x00.png}, le blocage d'un exécutable PE (\texttt{MZ}) renommé en \texttt{.png}, le retour \texttt{HTTP 503} en mode Production sans checkpoint, le workflow complet en mode Développement (\texttt{mock=true}) et les opérations CRUD sur l'historique.
+  \item \textbf{Tests frontend (\texttt{frontend/src/\_\_tests\_\_/App.test.tsx}) :} vérifient sous Vitest et React Testing Library le rendu de \texttt{VerdictBadge} et \texttt{SuspicionGauge}, l'affichage du statut \texttt{Not trained} sur \texttt{ModelStatusPage}, le rejet côté client d'un fichier \texttt{exploit.exe} et le déclenchement de l'appel API sur un fichier PNG valide.
+\end{enumerate}
+
+Les commandes d'exécution documentées dans \texttt{README.md} sont :
+\begin{lstlisting}[language=bash, caption={Commandes d'exécution des suites de tests automatisés.}]
+# Backend, sécurité et pipelines ML (Pytest)
+$env:PYTHONPATH = "."
+python -m pytest backend/tests tests -v
+
+# Composants et workflows frontend (Vitest)
+cd frontend
+npm run test -- --run
+\end{lstlisting}
+
+Le tableau~\ref{tab:test-results} consigne les résultats observés lors de l'exécution de ces suites (Python~3.14.10 avec Pytest~9.1.1 et Node.js avec Vitest~2.1.9).
+
+\begin{table}[H]
+  \centering
+  \caption{Résultats d'exécution des suites de tests automatisés dans l'environnement local.}
+  \label{tab:test-results}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{p{6.5cm} c c X}
+    \toprule
+    \textbf{Suite de tests} & \textbf{Tests} & \textbf{Statut réel} & \textbf{Observations vérifiées} \\
+    \midrule
+    \texttt{tests/test\_ml\_pipeline.py} & 5 & \textbf{5/5 réussis} & Séparation par identité sans fuite, prétraitements image/vidéo/audio, chargement/validation de checkpoints PyTorch. \\
+    \texttt{tests/test\_kaggle\_face\_preparation.py} & 4 & \textbf{4/4 réussis} & Import structure Kaggle, refus d'écrasement, absence de mélange de calibration, cache borné. \\
+    \texttt{frontend/src/\_\_tests\_\_/App.test.tsx} & 5 & \textbf{5/5 réussis} & Composants \texttt{VerdictBadge}, \texttt{SuspicionGauge}, \texttt{ModelStatusPage} et validation d'upload dans \texttt{DetectionCenterPage} (433\,ms). \\
+    \texttt{backend/tests/test\_api\_and\_security.py} & 7 & \textbf{7/7 réussis} & Santé/statut, assainissement de chemins, blocage \texttt{MZ}, \texttt{HTTP 503} sans modèle, workflow \texttt{mock=true}, intégration checkpoint et CRUD (13,49\,s). \\
+    \midrule
+    \textbf{Total général} & \textbf{21} & \textbf{21/21 réussis} & Ensemble des suites backend, ML, préparation de données et frontend validées sans poids pré-entraînés. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Résultats d'évaluation mesurés et courbes expérimentales}
+
+Les scripts \texttt{ml/\{image,video,audio\}/evaluate.py} produisent des rapports JSON archivés dans \texttt{models/*/evaluation\_metrics.json} et consommés directement par la route \texttt{GET /api/v1/models/evaluation}. Le tableau~\ref{tab:eval-metrics} rassemble l'ensemble des métriques mesurées extraites directement de ces fichiers ainsi que des journaux d'entraînement \texttt{training\_metrics.json}, complétées par l'intervalle de confiance binomial de Wilson à 95\,\% calculé sur l'exactitude en test.
+
+\begin{table}[H]
+  \centering
+  \caption[Métriques d'évaluation mesurées des modèles]{Métriques d'évaluation mesurées extraites de \texttt{models/*/evaluation\_metrics.json} et \texttt{training\_metrics.json}, avec intervalle de confiance de Wilson à 95\,\%.}
+  \label{tab:eval-metrics}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{l l c c c c c c c c c}
+    \toprule
+    \textbf{Modalité / Dossier} & \textbf{Architecture} & \textbf{$n$ test} & \textbf{Val. Acc.} & \textbf{Test Acc.} & \textbf{IC 95\,\% (Acc.)} & \textbf{Préc.} & \textbf{Rappel} & \textbf{F1} & \textbf{AUC} & \textbf{Matrice ($TN/FP/FN/TP$)} \\
+    \midrule
+    Image (\texttt{image/}) & \texttt{efficientnet\_b0} & 8\,000 & 98,17\,\% & 97,85\,\% & [97,51 ; 98,15]\,\% & 97,73\,\% & 97,98\,\% & 0,9785 & 0,9980 & 3909 / 91 / 81 / 3919 \\
+    Image (\texttt{image\_resnet50/}) & \texttt{resnet50} & 8\,000 & 98,60\,\% & \textbf{98,80\,\%} & [98,54 ; 99,02]\,\% & \textbf{99,07\,\%} & \textbf{98,52\,\%} & \textbf{0,9880} & \textbf{0,9991} & 3963 / 37 / 59 / 3941 \\
+    Vidéo (\texttt{video/})\textsuperscript{*} & \texttt{efficientnet\_b0} & 1\,678\textsuperscript{*} & 78,70\,\% & 78,49\,\% & [76,46 ; 80,39]\,\%\textsuperscript{*} & 79,97\,\% & 76,07\,\% & 0,7797 & 0,8795 & 678 / 160 / 201 / 639 \\
+    Audio (\texttt{audio/}) & \texttt{speccnn\_2d} & 1\,088 & 99,60\,\% & 50,92\,\% & [47,95 ; 53,88]\,\% & 81,25\,\% & 2,39\,\% & 0,0464 & 0,6917 & 541 / 3 / 531 / 13 \\
+    Audio Exp.~C (\texttt{audio\_C/}) & \texttt{speccnn\_2d} & 1\,088 & 100,00\,\% & 50,00\,\% & [47,03 ; 52,97]\,\% & 0,00\,\% & 0,00\,\% & 0,0000 & 0,4675 & 544 / 0 / 544 / 0 \\
+    Audio Exp.~D (\texttt{audio\_D/}) & \texttt{audioresnet\_1d} & 1\,088 & 100,00\,\% & 49,82\,\% & [46,85 ; 52,78]\,\% & 0,00\,\% & 0,00\,\% & 0,0000 & 0,5766 & 542 / 2 / 544 / 0 \\
+    \bottomrule
+  \end{tabular}%
+  }
+  \vspace{4pt}
+  \begin{minipage}{\textwidth}
+    \footnotesize\textsuperscript{*}\textit{Note Vidéo :} l'évaluation est effectuée \textbf{image par image} sur 1\,678 images de visage issues de 70 paires de vidéos ($\approx 140$ vidéos) ; l'intervalle de confiance calculé sur \(n = 1\,678\) est donc optimiste en raison de la corrélation intra-vidéo.
+  \end{minipage}
+\end{table}
+
+Les figures~\ref{fig:train-img-eff} à~\ref{fig:audio-val-test} visualisent les courbes d'apprentissage issues des fichiers \texttt{training\_\allowbreak metrics.json}, les matrices de confusion, les courbes ROC et l'écart validation/test en audio.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/fig_train_image_effnet.png}
+  \caption[Courbes d'entraînement Image — EfficientNet-B0]{Évolution de la perte BCE et de l'exactitude par epoch pour le modèle Image \texttt{EfficientNet-B0} (arrêt anticipé à l'epoch 7, meilleur checkpoint retenu à l'epoch 4).}
+  \label{fig:train-img-eff}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/fig_train_image_resnet50.png}
+  \caption[Courbes d'entraînement Image — ResNet-50]{Évolution de la perte BCE et de l'exactitude par epoch pour le modèle Image \texttt{ResNet-50} (15 epochs complets, meilleur checkpoint retenu à l'epoch 14).}
+  \label{fig:train-img-res}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/fig_train_video.png}
+  \caption[Courbes d'entraînement Vidéo — EfficientNet-B0]{Évolution de la perte BCE et de l'exactitude par epoch pour le modèle Vidéo \texttt{EfficientNet-B0} (arrêt anticipé à l'epoch 6, meilleur checkpoint retenu à l'epoch 3).}
+  \label{fig:train-vid}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/fig_train_audio.png}
+  \caption[Courbes d'entraînement Audio — SpecCNN-2D]{Évolution de la perte BCE et de l'exactitude par epoch pour le modèle Audio \texttt{SpecCNN-2D} (oscillations marquées de la validation aux epochs 2 et 5, meilleur checkpoint retenu à l'epoch 4).}
+  \label{fig:train-aud}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig_cm_visuel.png}
+  \caption[Matrices de confusion — Modalités visuelles]{Matrices de confusion sur les jeux de test des modalités visuelles : Image \texttt{EfficientNet-B0} (\(n=8\,000\)), Image \texttt{ResNet-50} (\(n=8\,000\)) et Vidéo \texttt{EfficientNet-B0} (\(n=1\,678\) images).}
+  \label{fig:cm-visuel}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{figures/fig_cm_audio.png}
+  \caption[Matrices de confusion Audio — Validation contre Test]{Matrices de confusion du modèle Audio \texttt{SpecCNN-2D} : quasi-perfection sur la validation (\(n=2\,000\), 99,55\,\%) contre prédiction quasi systématique de la classe « réel » sur le test (\(n=1\,088\), 50,92\,\%).}
+  \label{fig:cm-audio}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_roc_image.png}
+    \caption[Courbe ROC — Image]{Courbes ROC de la modalité Image (\(n=8\,000\)).}
+    \label{fig:roc-image}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_roc_video.png}
+    \caption[Courbe ROC — Vidéo]{Courbe ROC de la modalité Vidéo (\(n=1\,678\) images).}
+    \label{fig:roc-video}
+  \end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figures/fig_roc_audio.png}
+  \caption[Courbes ROC — Audio]{Courbes ROC de la modalité Audio comparant la validation (\texttt{eval\_val\_check.json}, AUC 0,9999) et les trois évaluations sur le jeu de test (\texttt{audio}, \texttt{audio\_C}, \texttt{audio\_D}).}
+  \label{fig:roc-audio}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/fig_audio_val_vs_test.png}
+  \caption[Audio : comparaison Validation contre Test]{Comparaison directe des métriques Audio (\texttt{SpecCNN-2D}) obtenues avec le même script d'évaluation sur la validation (\(n=2\,000\)) et sur le test (\(n=1\,088\)).}
+  \label{fig:audio-val-test}
+\end{figure}
+
+\section{Interprétation des résultats}
+
+Afin de rendre compte de manière transparente des écarts importants observés entre modalités (de 98,80\,\% en image à 50,92\,\% en audio), nous analysons chaque résultat selon la chaîne : \textbf{Constat chiffré $\rightarrow$ Explication appuyée par une preuve $\rightarrow$ Hypothèse non vérifiée (le cas échéant)}.
+
+\subsection{Modalité Image (résultat élevé : 97,85\,\% et 98,80\,\%)}
+
+\begin{itemize}
+  \item \textbf{Constat chiffré :} sur \(n = 8\,000\) images de test, \texttt{EfficientNet-B0} obtient 97,85\,\% d'exactitude (IC~95\,\% : [97,51\,\% ; 98,15\,\%], AUC~0,9980, 91~FP, 81~FN) et \texttt{ResNet-50} atteint 98,80\,\% (IC~95\,\% : [98,54\,\% ; 99,02\,\%], AUC~0,9991, 37~FP, 59~FN).
+  \item \textbf{Explication appuyée par des preuves :} la tâche est structurellement favorable car elle oppose des portraits réels issus de Flickr à des visages synthétiques générés par un unique modèle (StyleGAN \cite{karras2019stylegan}), qui laisse des signatures spectrales et de texture reproductibles \cite{durall2020upconv}. L'équilibre strict des classes (4\,000 réels / 4\,000 faux), l'initialisation par un \textit{backbone} préentraîné sur ImageNet et la fusion avec le vecteur forensique 8D (ELA, DCT~2D, couture, résidu de bruit) produisent une excellente séparabilité (\(\text{AUC} > 0{,}998\), figure~\ref{fig:roc-image}).
+  \item \textbf{Comparaison statistique des architectures :} \texttt{ResNet-50} surpasse \texttt{EfficientNet-B0} de +0,95~point de pourcentage (37~FP et 59~FN contre 91~FP et 81~FN). Les intervalles de confiance binomiaux à 95\,\% ne se chevauchent pas (\(z = 4{,}68\) sur \(n = 8\,000\)), montrant que l'avantage de \texttt{ResNet-50} dépasse le seul bruit d'échantillonnage sur ce jeu de test ; toutefois, une seule exécution par architecture a été effectuée (graine~42), sans mesure de variance entre graines.
+  \item \textbf{Dynamique d'apprentissage et limite :} pour \texttt{EfficientNet-B0} (figure~\ref{fig:train-img-eff}), la perte de validation atteint son minimum à l'epoch~4 (0,0572 ; \texttt{val\_acc} 98,17\,\%) puis remonte régulièrement (0,0661, 0,0732, 0,0786) tandis que la \texttt{train\_acc} monte à 99,11\,\%, signe d'un début de surapprentissage stoppé par l'arrêt anticipé. \texttt{ResNet-50} (figure~\ref{fig:train-img-res}) converge plus lentement, avec deux pics de perte de validation aux epochs~3 et~7 avant d'atteindre 0,0452 à l'epoch~14. En revanche, aucun test hors domaine sur d'autres générateurs (par exemple modèles de diffusion) n'a été conduit : ce score élevé ne garantit donc pas la généralisation au-delà de StyleGAN.
+\end{itemize}
+
+\subsection{Modalité Vidéo (résultat intermédiaire : 78,49\,\% par image)}
+
+\begin{itemize}
+  \item \textbf{Constat chiffré :} \texttt{EfficientNet-B0} obtient 78,49\,\% d'exactitude sur \(n = 1\,678\) images de visage de test (précision 79,97\,\%, rappel 76,07\,\%, F1 0,7797, AUC 0,8795, matrice 678/160/201/639 ; figure~\ref{fig:cm-visuel}).
+  \item \textbf{Explications appuyées par des preuves :} cinq facteurs mesurés dans le protocole expliquent cet écart de près de 20~points par rapport à l'image fixe :
+  \begin{enumerate}
+    \item \textit{Difficulté intrinsèque et compression :} les manipulations ciblées de FaceForensics++ (Deepfakes, Face2Face, FaceSwap, NeuralTextures) sont plus localisées et subtiles que la synthèse complète de StyleGAN, et la compression H.264 \texttt{c23} atténue les résidus haute fréquence.
+    \item \textit{Volume de données limité :} l'entraînement ne dispose que de 350~paires de vidéos (8\,329 images). Sur la figure~\ref{fig:train-vid}, la \texttt{val\_loss} minimale est atteinte dès l'epoch~3 (0,5775 ; \texttt{val\_acc} 78,70\,\%) puis se dégrade jusqu'à l'arrêt à l'epoch~6 (0,6470) alors que l'exactitude d'entraînement atteint 97,74\,\%, traduisant un surapprentissage rapide.
+    \item \textit{Absence de modélisation temporelle :} l'entraînement et l'évaluation opèrent trame par trame, sans exploiter le scintillement ou les incohérences temporelles inter-trames.
+    \item \textit{Détection faciale par cascade de Haar :} ce détecteur classique \cite{viola2001rapid} est sensible aux variations de pose, d'éclairage et aux cadrages imparfaits, introduisant du bruit dans les visages recadrés.
+    \item \textit{Split strict par groupes de vidéos liées :} le découpage par composantes connexes des identifiants source/cible ($\approx 72/14/14\,\%$) empêche la fuite de visages d'une même personne ou vidéo entre entraînement et test, donnant un score plus faible mais méthodologiquement plus honnête qu'un tirage aléatoire par image.
+  \end{enumerate}
+  \item \textbf{Précision statistique et perspective non mesurée :} les 12~images extraites d'une même vidéo étant fortement corrélées, l'intervalle de confiance calculé sur \(n = 1\,678\) images ([76,46\,\% ; 80,39\,\%]) est optimiste ; le nombre effectif d'échantillons indépendants est proche des 140~vidéos (70~paires) de test. De plus, bien que l'inférence de la plateforme moyenne jusqu'à 16~trames par vidéo, l'effet de cette agrégation par vidéo n'a pas été mesuré expérimentalement (il relève des perspectives). Enfin, une seule architecture a été évaluée pour la vidéo.
+\end{itemize}
+
+\subsection{Modalité Audio (résultat faible : 50,92\,\% en test contre 99,55\,\% en validation)}
+
+L'échec en généralisation sur la modalité audio est documenté par une chaîne complète de vérifications expérimentales :
+\begin{enumerate}
+  \item \textbf{Preuve que le pipeline d'évaluation est sain :} en appliquant le \emph{même} script \texttt{evaluate.py} et le \emph{même} checkpoint \texttt{models/audio/best\_model.pth} à l'ensemble de validation (\(n = 2\,000\), \texttt{eval\_val\_check.json}), le modèle obtient \textbf{99,55\,\%} d'exactitude (précision 99,50\,\%, rappel 99,60\,\%, AUC 0,9999, matrice 995/5/4/996), contre \textbf{50,92\,\%} sur le jeu de test (\(n = 1\,088\), figures~\ref{fig:cm-audio} et~\ref{fig:audio-val-test}). L'écart provient donc exclusivement des données et non d'un bogue logiciel.
+  \item \textbf{Raccourci MP3 identifié :} l'inspection des noms de fichiers montre que \textbf{3\,603/4\,000 (90,1\,\%)} des faux en entraînement et \textbf{898/1\,000 (89,8\,\%)} des faux en validation portent un nom indiquant une source MP3, contre \textbf{0/544 (0\,\%)} dans le jeu de test et \textbf{0\,\%} parmi les enregistrements réels de toutes les partitions. Le modèle a ainsi pu exploiter des indices liés à cette source MP3 comme raccourci \cite{geirhos2020shortcut}.
+  \item \textbf{L'essai sans MP3 montre que ce biais ne suffit pas à expliquer l'échec :} sur le sous-ensemble filtré \texttt{audio\_nomp3} (397+397 en entraînement, 102+102 en validation, test inchangé 544+544), avec augmentation de données (\textit{SpecAugment}, gain aléatoire, bruit léger, suppression du vecteur acoustique \(p=0{,}3\)) et lissage d'étiquettes 0,1, les deux architectures \texttt{audio\_C} (\texttt{SpecCNN-2D}) et \texttt{audio\_D} (\texttt{AudioResNet-1D}) atteignent \textbf{100,00\,\%} en validation mais retombent à \textbf{50,00\,\%} (544/0/544/0, AUC 0,4675) et \textbf{49,82\,\%} (542/2/544/0, AUC 0,5766) en test. Le raccourci MP3 identifié n'est donc \textbf{pas l'unique cause} de la non-généralisation.
+  \item \textbf{Hypothèse de partage de sources entre entraînement et validation :} comment expliquer 100\,\% d'exactitude sur 204~clips de validation en l'absence de biais MP3 ? \textbf{Hypothèse :} dans la version \texttt{for-2seconds} découpée en segments de 2\,s sans identifiant de locuteur, les ensembles d'entraînement et de validation partagent probablement des extraits issus des mêmes locuteurs ou enregistrements sources, si bien que la validation mesure la reconnaissance de sources déjà vues plutôt que la généralisation, alors que le jeu de test provient d'une distribution distincte.
+  \item \textbf{Effectif très réduit et mémorisation :} dans \texttt{audio\_nomp3}, la présence de seulement 397~exemples faux en entraînement favorise une mémorisation rapide sans apprentissage de critères généralisables.
+  \item \textbf{Instabilité en validation :} lors de l'entraînement principal (figure~\ref{fig:train-aud}), la perte de validation subit des pics brutaux aux epochs~2 (\texttt{val\_loss} 1,7980, \texttt{val\_acc} 60,40\,\%) et~5 (\texttt{val\_loss} 4,7792, \texttt{val\_acc} 55,65\,\%) tandis que l'exactitude d'entraînement reste \(\ge 98\,\%\), révélant une frontière de décision instable.
+  \item \textbf{Faiblesse intrinsèque du classement (ROC-AUC) :} les aires ROC-AUC en test valent 0,6917 (\texttt{audio}), 0,4675 (\texttt{audio\_C}) et 0,5766 (\texttt{audio\_D}) (figure~\ref{fig:roc-audio}). Le classement probabiliste lui-même étant proche du niveau aléatoire, un simple recalibrage du seuil de décision ne peut pas corriger le modèle.
+  \item \textbf{Précision de 81,25\,\% non significative et effondrement sur la classe « réel » :} dans l'expérience \texttt{audio/}, les 81,25\,\% de précision apparente reposent sur seulement 16~clips prédits « faux » sur 1\,088 (\(TP = 13\), \(FP = 3\)), tandis que \textbf{1\,072 clips sur 1\,088} sont classés « réel » (\(TN = 541\), \(FN = 531\), rappel 2,39\,\%, F1 4,64\,\%). Prédire presque toujours « réel » sur un jeu équilibré produit mécaniquement une exactitude voisine de 50\,\%.
+\end{enumerate}
+
+\noindent\textbf{Conclusion sur la modalité Audio :} le modèle audio actuel ne généralise pas sur le jeu de test et \textbf{ne doit pas être présenté comme fiable} pour une prise de décision opérationnelle.
+
+\subsection{Comparaison des modèles et synthèse}
+
+\begin{itemize}
+  \item \textbf{Image (\texttt{EfficientNet-B0} vs \texttt{ResNet-50}) :} \texttt{ResNet-50} surpasse \texttt{EfficientNet-B0} (+0,95~point en exactitude, erreurs réduites de 172 à 96 sur 8\,000 images, AUC 0,9991 vs 0,9980) au prix d'un temps d'entraînement doublé (14,4\,min contre 7,3\,min).
+  \item \textbf{Audio (\texttt{SpecCNN-2D} vs \texttt{AudioResNet-1D}) :} comparées dans les mêmes conditions sur \texttt{audio\_nomp3}, aucune des deux architectures ne généralise en test (50,00\,\% et 49,82\,\% d'exactitude ; AUC 0,4675 et 0,5766).
+  \item \textbf{Vidéo :} une seule architecture (\texttt{EfficientNet-B0}) ayant été entraînée, aucune comparaison inter-modèles n'est disponible pour cette modalité, ce qui constitue une limite expérimentale.
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \caption[Synthèse des résultats et causes]{Synthèse : constat chiffré, cause identifiée et degré de certitude par modalité.}
+  \label{tab:synthesis}
+  \small
+  \begin{tabularx}{\textwidth}{p{2.3cm} p{3.2cm} X p{2.5cm}}
+    \toprule
+    \textbf{Modalité} & \textbf{Constat chiffré (Test)} & \textbf{Cause principale identifiée} & \textbf{Certitude} \\
+    \midrule
+    Image (\texttt{ResNet-50} / \texttt{EffNet-B0}) & 98,80\,\% / 97,85\,\% \newline (AUC 0,9991 / 0,9980) & Tâche favorable (Flickr vs StyleGAN unique), classes équilibrées, backbone ImageNet + vecteur 8D & \textbf{Mesuré} (hors test inter-générateurs) \\
+    \midrule
+    Vidéo (\texttt{EffNet-B0}) & 78,49\,\% par image \newline (AUC 0,8795 ; \(n=1\,678\)) & Manipulations plus subtiles + compression \texttt{c23}, 350 paires en train, split strict par vidéos liées, pas de modèle temporel, détecteur Haar & \textbf{Mesuré} (agrégation vidéo non mesurée) \\
+    \midrule
+    Audio (\texttt{SpecCNN-2D}) & 50,92\,\% test vs 99,55\,\% val. \newline (AUC 0,6917 ; rappel 2,39\,\%) & Biais MP3 identifié sur 90\,\% des faux de train/val (0\,\% en test), prédiction quasi systématique « réel » & \textbf{Mesuré} \\
+    \midrule
+    Audio sans MP3 (\texttt{audio\_C}, \texttt{D}) & 50,00\,\% / 49,82\,\% test \newline vs 100\,\% val. & Le biais MP3 ne suffit pas ; effectif réduit (397 faux) + partage probable de sources train/val vs distribution test distincte & \textbf{Mesuré} (val/test) + \textbf{Hypothèse} (fuite de sources) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Leçon transversale}
+
+Les expériences menées sur DeepGuard~AI mettent en évidence une décroissance nette des performances à mesure que s'accroissent la subtilité des artefacts et le décalage de distribution entre entraînement et test : \textbf{Image (97,9--98,8\,\%) > Vidéo (78,5\,\%) > Audio ($\approx 51\,\%$ )}. Elles démontrent surtout qu'une exactitude de validation très élevée (99,60\,\% ou 100\,\%) ne constitue en aucun cas une preuve de généralisation lorsque les partitions d'entraînement et de validation partagent des corrélations parasites ou des sources communes. Un découpage rigoureux par identité et par source, accompagné d'une évaluation sur un jeu de test véritablement indépendant, est indispensable. Enfin, les scores produits par ces modèles restent purement probabilistes et valables uniquement sur les distributions évaluées ; ils ne peuvent être interprétés comme une garantie de sécurité absolue.
+
+% ============================================================================
+% CHAPITRE 10 : CAPTURES D'ÉCRAN DE L'INTERFACE FRONTEND
+% ============================================================================
+\chapter{Captures d'écran de l'interface frontend}
+
+Ce chapitre regroupe les vues de l'interface web React/TypeScript en \textbf{mode Production}, avec les poids \texttt{best\_model.pth} chargés localement sur GPU CUDA (\texttt{models/image/}, \texttt{models/image\_resnet50/}, \texttt{models/video/} et \texttt{models/audio/}). Les figures~\ref{fig:cap-dashboard} à~\ref{fig:cap-settings} utilisent une inclusion conditionnelle (\texttt{\textbackslash IfFileExists}) permettant d'intégrer automatiquement les captures actualisées des analyses réelles dès qu'elles sont placées dans \texttt{rapport/figures/} (les captures antérieures réalisées en mode non entraîné restent conservées séparément sans être écrasées). Sur la modalité audio, il convient de rappeler que malgré le fonctionnement technique de bout en bout de l'inférence en mode Production, les prédictions du modèle audio restent \textbf{peu fiables} au vu des résultats d'évaluation présentés au chapitre~9.
+
+\frontendfigure{fig_dashboard.png}{Tableau de bord principal (mode Production)}{Tableau de bord principal de DeepGuard AI (\texttt{http://localhost:5173/}) affichant les compteurs réels, la répartition des verdicts et les modèles entraînés.}{Capturer la page d'accueil complète montrant les 4 cartes statistiques, les graphiques Recharts, le tableau de synthèse des modèles évalués et l'historique récent des analyses réelles.}{fig:cap-dashboard}
+
+\frontendfigure{fig_detect_image_reel.png}{Centre de détection — Analyse réelle d'image}{Centre de détection multimodale — analyse réelle d'une image en mode Production (\texttt{http://localhost:5173/detect/image}).}{Capturer le résultat complet d'une analyse réelle d'image (badge Production, modèle ResNet-50 ou EfficientNet-B0, visage recadré, carte ELA et jauge de suspicion).}{fig:cap-detect-img}
+
+\frontendfigure{fig_detect_video_reel.png}{Centre de détection — Analyse réelle de vidéo}{Centre de détection multimodale — analyse réelle d'une vidéo en mode Production (\texttt{http://localhost:5173/detect/video}).}{Capturer le résultat d'une analyse réelle de vidéo (mode Production, trames échantillonnées, score agrégé et horodatages suspects).}{fig:cap-detect-vid}
+
+\frontendfigure{fig_detect_audio_reel.png}{Centre de détection — Analyse réelle audio}{Centre de détection multimodale — analyse réelle d'un fichier audio en mode Production (\texttt{http://localhost:5173/detect/audio}), modèle peu fiable.}{Capturer le résultat d'une analyse réelle audio (spectrogramme Log-Mel, vecteur acoustique et avertissement sur la fiabilité limitée du modèle audio actuel).}{fig:cap-detect-aud}
+
+\frontendfigure{fig_models_status_trained.png}{État des modèles entraînés et GPU CUDA}{Page d'état des modèles (\texttt{http://localhost:5173/models-status}) affichant les 3 modalités à l'état \texttt{Trained} sur GPU CUDA.}{Capturer la page \texttt{/models-status} montrant le mode Production actif, le périphérique CUDA détecté et les trois cartes Image, Vidéo et Audio avec le badge vert \texttt{Trained}.}{fig:cap-status}
+
+\frontendfigure{fig_evaluation_complete.png}{Page d'évaluation expérimentale des modèles}{Page d'évaluation expérimentale des modèles (\texttt{http://localhost:5173/evaluation}) avec métriques mesurées et matrices de confusion.}{Capturer le graphique comparatif des métriques mesurées et la matrice de confusion à 4 quadrants chargés depuis \texttt{evaluation\_metrics.json}.}{fig:cap-eval}
+
+\frontendfigure{fig_history_reelle.png}{Historique des analyses réelles}{Journal d'audit et historique des analyses réelles (\texttt{http://localhost:5173/history}).}{Capturer la barre de recherche, les filtres et le tableau paginé contenant des analyses effectuées en mode Production (\texttt{production\_trained\_model}).}{fig:cap-history}
+
+\frontendfigure{fig_settings_gpu.png}{Paramètres et télémétrie GPU CUDA}{Paramètres de la plateforme et télémétrie matérielle GPU CUDA (\texttt{http://localhost:5173/settings}).}{Capturer le formulaire des seuils d'incertitude (38\,\% / 62\,\%), le mode simulé désactivé et le panneau d'informations système indiquant \texttt{cuda\_available = true}.}{fig:cap-settings}
+
+% ============================================================================
+% CHAPITRE 11 : LIMITES ACTUELLES ET PERSPECTIVES
+% ============================================================================
+\chapter{Limites actuelles et perspectives}
+
+\section{Limites identifiées}
+
+L'analyse des choix techniques et des résultats expérimentaux met en évidence plusieurs limites concrètes :
+\begin{enumerate}
+  \item \textbf{Transfert hors Git des poids binaires :} par choix d'ingénierie (\texttt{.gitignore}), les checkpoints \texttt{best\_model.pth} — bien que disponibles localement sur la machine d'intégration — sont exclus de l'historique Git et doivent être transmis par archive séparée (\texttt{docs/INTEGRATION\_HANDOVER.md}) lors d'un déploiement sur un nouveau poste.
+  \item \textbf{Échec de généralisation sur la modalité audio :} malgré un pipeline acoustique complet, le modèle entraîné sur Fake-or-Real \texttt{for-2seconds} s'effondre sur le jeu de test (50,92\,\%, rappel 2,39\,\%). Comme établi au chapitre~9, le raccourci lié aux fichiers portant « mp3 » dans leur nom (90\,\% des faux d'entraînement/validation) ne suffit pas à expliquer cet échec puisque l'essai épuré \texttt{audio\_nomp3} reste bloqué à $\approx 50\,\%$ en test tout en atteignant 100\,\% en validation ; un corpus volumineux avec identifiants de locuteurs explicites (tel qu'ASVspoof) et un découpage strict par locuteur et par enregistrement est indispensable.
+  \item \textbf{Évaluation limitée à un seul générateur en image et une seule architecture en vidéo :} la modalité image n'a été testée que sur StyleGAN (sans générateurs de diffusion), la vidéo ne dispose d'aucune comparaison d'architectures au-delà d'\texttt{EfficientNet-B0}, et l'effet de l'agrégation multi-trames par vidéo n'a pas encore été mesuré.
+  \item \textbf{Détection faciale par cascade de Haar :} la cascade de Haar OpenCV \cite{viola2001rapid} est rapide sur CPU, mais reste moins robuste que des détecteurs modernes (MTCNN ou RetinaFace) face aux visages de profil, aux occultations ou aux faibles éclairages.
+  \item \textbf{Modélisation temporelle vidéo et contrôle d'accès :} le pipeline vidéo repose sur une analyse trame par trame sans réseau récurrent ou transformeur spatio-temporel dédié, et l'API ne comporte pas encore d'authentification utilisateur (JWT/OAuth2) ni de gestion de rôles (RBAC) pour un déploiement multi-utilisateurs en entreprise.
+  \item \textbf{Intitulé inexact dans l'interface :} le sous-titre de la page \texttt{/evaluation} (\texttt{ModelEvaluationPage.tsx}) mentionne « \textit{identity-disjoint test set} », ce qui ne correspond pas aux jeux Image et Audio dépourvus d'identifiants de personne ou de locuteur.
+\end{enumerate}
+
+\section{Perspectives d'évolution}
+
+Plusieurs axes d'amélioration permettront de renforcer la plateforme :
+\begin{itemize}
+  \item \textbf{Ré-entraînement audio sur corpus avec identifiants de locuteurs :} exploiter un corpus volumineux tel qu'ASVspoof~2019/2021 \cite{todisco2019asvspoof,yamagishi2021asvspoof} avec séparation stricte par locuteur et par session d'enregistrement, enrichi par des augmentations de codecs multi-débits, et évaluer des encodeurs audio auto-supervisés (Wav2Vec~2.0 ou RawNet2).
+  \item \textbf{Élargissement des benchmarks visuels et évaluation par vidéo :} tester les modèles image sur des visages issus de modèles de diffusion, comparer \texttt{ResNet-50} et des modèles spatio-temporels sur la vidéo, et mesurer formellement l'apport de l'agrégation multi-trames au niveau vidéo.
+  \item \textbf{Explicabilité visuelle avancée :} compléter l'ELA par des cartes d'activation de classe (Grad-CAM) superposées au visage analysé afin de localiser précisément les zones ayant motivé la décision du CNN.
+  \item \textbf{Sécurisation applicative et distribution des modèles :} corriger le libellé de la page \texttt{/evaluation}, ajouter une authentification JWT, un stockage PostgreSQL, un limiteur de débit distribué (Redis) et un registre d'artefacts vérifié par empreinte SHA-256 (Git LFS ou DVC).
+\end{itemize}
+
+% ============================================================================
+% CONCLUSION GÉNÉRALE
+% ============================================================================
+\chapter*{Conclusion générale}
+\addcontentsline{toc}{chapter}{Conclusion générale}
+
+Le projet \textbf{DeepGuard AI} répond à un besoin concret de cybersécurité en proposant une plateforme unifiée d'analyse forensique destinée à la détection des images faciales manipulées, des vidéos deepfakes et des voix synthétiques. Conçue autour d'une architecture découplée associant React/TypeScript, FastAPI/SQLite et PyTorch/OpenCV/Librosa, la solution combine ergonomie d'analyse, durcissement des téléversements et transparence méthodologique.
+
+Sur le plan logiciel et sécuritaire, les contrôles implémentés — inspection des octets magiques sur 64~octets, blocage des signatures exécutables, assainissement contre le \textit{Path Traversal}, plafonds de taille, empreintes SHA-256, stockage éphémère auto-purgé et limitation de débit à 120~requêtes par minute — assurent une défense en profondeur adaptée à l'exposition d'une API d'analyse de fichiers non fiables. De plus, la séparation stricte entre Mode Production (exigeant des checkpoints \texttt{best\_model.pth} valides et retournant \texttt{HTTP 503} en leur absence) et Mode Développement garantit qu'aucun score n'est jamais fabriqué, tandis que l'ensemble des 21~tests automatisés (backend, pipelines ML, préparation Kaggle et frontend) s'exécute avec succès.
+
+Sur le plan expérimental, l'entraînement sur GPU (RTX~4060~Ti) et l'évaluation des trois pipelines mettent en évidence des performances contrastées qu'il convient d'interpréter avec rigueur :
+\begin{itemize}
+  \item en \textbf{image}, l'approche hybride obtient des scores élevés (\textbf{97,85\,\%} avec \texttt{EfficientNet-B0} et \textbf{98,80\,\%} avec \texttt{ResNet-50} sur 8\,000 visages de test), portés par une tâche favorable opposant des portraits Flickr réels à des visages StyleGAN ;
+  \item en \textbf{vidéo}, le classement image par image sur une copie Kaggle de FaceForensics++ \texttt{c23} atteint \textbf{78,49\,\%} (1\,678 images de test), résultat intermédiaire cohérent avec des manipulations plus subtiles, la compression vidéo, un découpage strict par vidéos liées et l'absence de modélisation temporelle ;
+  \item en \textbf{audio}, sur Fake-or-Real \texttt{for-2seconds}, le modèle \texttt{SpecCNN-2D} atteint 99,55\,\% en validation mais retombe à \textbf{50,92\,\%} en test (rappel 2,39\,\%). L'identification d'un biais MP3 sur 90\,\% des faux d'entraînement/validation ne suffit pas à expliquer cet échec puisque l'expérience sans MP3 (\texttt{audio\_nomp3}) reste à $\approx 50\,\%$ en test malgré 100\,\% en validation, conduisant à l'hypothèse d'un partage de sources entre entraînement et validation face à une distribution de test distincte.
+\end{itemize}
+
+Ces résultats soulignent l'importance critique de la séparation par identité et par source, du contrôle des biais d'encodage et d'une lecture probabiliste prudente des sorties. Si les modèles visuels (et tout particulièrement \texttt{ResNet-50} en image) sont opérationnels dans le cadre des domaines testés, le détecteur audio doit impérativement être ré-entraîné sur un corpus doté d'identifiants de locuteurs avant toute utilisation fiable en production.
+
+% ============================================================================
+% BIBLIOGRAPHIE
+% ============================================================================
+\clearpage
+{\sloppy
+\printbibliography[heading=bibintoc,title={Bibliographie}]
+}
+
+\end{document}
