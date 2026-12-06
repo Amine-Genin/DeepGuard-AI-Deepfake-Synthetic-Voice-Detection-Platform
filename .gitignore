@@ -21,21 +21,7 @@ backend/temp_uploads/
 temp_uploads/
 
 # Machine Learning Datasets & Large Trained Checkpoints (Do not commit to Git)
-datasets/raw/
-datasets/processed/
-datasets/FaceForensics/
-datasets/DFDC/
-datasets/ASVspoof/
-models/**/*.pth
-models/**/*.pt
-*.pth
-*.pt
-*.mp4
-*.avi
-*.mov
-*.wav
-*.mp3
-*.flac
+
 
 # Node / Frontend
 node_modules/

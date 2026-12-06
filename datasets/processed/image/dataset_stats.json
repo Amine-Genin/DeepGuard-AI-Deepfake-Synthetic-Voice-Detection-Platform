@@ -1,0 +1,29 @@
+{
+  "dataset": "xhlulu/140k-real-and-fake-faces",
+  "source": "C:\\Users\\ayman\\.cache\\kagglehub\\datasets\\xhlulu\\140k-real-and-fake-faces\\versions\\2",
+  "split_sources": {
+    "train": "train",
+    "val": "valid",
+    "test": "test"
+  },
+  "class_mapping": {
+    "real": 0,
+    "fake": 1
+  },
+  "limit_per_class": 4000,
+  "counts": {
+    "train": {
+      "real": 4000,
+      "fake": 4000
+    },
+    "val": {
+      "real": 4000,
+      "fake": 4000
+    },
+    "test": {
+      "real": 4000,
+      "fake": 4000
+    }
+  },
+  "identity_disjointness": "unknown; source dataset does not provide identity IDs"
+}
