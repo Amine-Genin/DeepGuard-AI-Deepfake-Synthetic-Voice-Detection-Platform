@@ -40,6 +40,36 @@ def get_image_transforms(train: bool = False) -> transforms.Compose:
     ])
 
 
+_FACE_CASCADE: Optional[cv2.CascadeClassifier] = None
+
+
+def _get_face_cascade() -> cv2.CascadeClassifier:
+    """Load and cache the Haar face cascade safely even under non-ASCII paths on Windows."""
+    global _FACE_CASCADE
+    if _FACE_CASCADE is not None and not _FACE_CASCADE.empty():
+        return _FACE_CASCADE
+
+    cascade_path = Path(cv2.data.haarcascades) / "haarcascade_frontalface_default.xml"
+    cascade = cv2.CascadeClassifier()
+
+    if cascade_path.is_file():
+        xml_content = cascade_path.read_text(encoding="utf-8")
+        fs = cv2.FileStorage(xml_content, cv2.FILE_STORAGE_READ | cv2.FILE_STORAGE_MEMORY)
+        try:
+            cascade.read(fs.getFirstTopLevelNode())
+        finally:
+            fs.release()
+
+    if cascade.empty():
+        cascade = cv2.CascadeClassifier(str(cascade_path))
+
+    if cascade.empty():
+        raise RuntimeError(f"Failed to load Haar cascade classifier from '{cascade_path}'")
+
+    _FACE_CASCADE = cascade
+    return _FACE_CASCADE
+
+
 def detect_and_extract_face(
     rgb_image: np.ndarray,
     margin_ratio: float = 0.22,
@@ -52,8 +82,7 @@ def detect_and_extract_face(
     """
     h, w, _ = rgb_image.shape
     gray = cv2.cvtColor(rgb_image, cv2.COLOR_RGB2GRAY)
-    cascade_path = cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
-    face_cascade = cv2.CascadeClassifier(cascade_path)
+    face_cascade = _get_face_cascade()
 
     faces = face_cascade.detectMultiScale(
         gray,
